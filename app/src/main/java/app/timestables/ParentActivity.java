@@ -49,7 +49,7 @@ public class ParentActivity extends Activity {
 
     @Override
     protected void attachBaseContext(Context base) {
-        super.attachBaseContext(Ui.fixedTextSize(base));
+        super.attachBaseContext(Ui.fixedTextSize(Lang.apply(base)));
     }
 
     @Override
@@ -59,6 +59,7 @@ public class ParentActivity extends Activity {
         settings = store.settings();
         editing = settings.week;
         ScrollView scroll = new ScrollView(this);
+        scroll.setId(R.id.parent_scroll); // keeps the place when a language switch redraws the screen
         scroll.setBackgroundColor(Ui.BG);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -73,6 +74,7 @@ public class ParentActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        LayoutAudit.resumed(this);
         open = true;
         onUserInteraction();
     }
@@ -112,35 +114,36 @@ public class ParentActivity extends Activity {
         list.removeAllViews();
         long now = System.currentTimeMillis();
 
-        title("Parent settings");
+        title(getString(R.string.parent_title));
 
-        section("Progress");
+        section(getString(R.string.parent_progress));
         Deck.Stats st = Deck.stats(store.activeCards(), now);
         Deck deck = store.deck();
         long today = store.srs().dayNumber(now);
-        body(st.total + " cards in the selected tables\n"
-                + st.mastered + " mastered (interval ≥ 3 weeks), " + st.learning + " learning, " + st.unseen + " not seen yet\n"
-                + st.due + " due now · " + st.tricky + " tricky · new today: " + (deck.newDay == today ? deck.newCount : 0)
-                + "/" + settings.newPerDay + "\n"
-                + st.answers + " answers, " + st.accuracyPercent() + "% Good/Easy\n"
-                + "Streak: " + deck.streak(today) + " day(s) · sessions so far: " + deck.totalSessions() + "\n"
-                + "Stickers collected: " + deck.stickers.size() + " · new ones left: "
-                + (deck.stickersLeft(Stickers.starter(this)) + deck.stickersLeft(Stickers.more(this))) + "\n"
-                + "Riddles: " + (deck.unlockedDay > 0 ? deck.riddles.size() + " of " + RiddleBank.get(this).size() + " dealt" : "not unlocked yet") + "\n"
-                + "Next wake-up: " + Alarms.format(store.nextWake()));
+        body(getString(R.string.stats_cards, st.total) + "\n"
+                + getString(R.string.stats_levels, st.mastered, st.learning, st.unseen) + "\n"
+                + getString(R.string.stats_due, st.due, st.tricky, deck.newDay == today ? deck.newCount : 0, settings.newPerDay) + "\n"
+                + getString(R.string.stats_answers, st.answers, st.accuracyPercent()) + "\n"
+                + getString(R.string.stats_streak, deck.streak(today), deck.totalSessions()) + "\n"
+                + getString(R.string.stats_stickers, deck.stickers.size(),
+                        deck.stickersLeft(Stickers.starter(this)) + deck.stickersLeft(Stickers.more(this))) + "\n"
+                + (deck.unlockedDay > 0 ? getString(R.string.stats_riddles, deck.riddles.size(), RiddleBank.get(this).size())
+                        : getString(R.string.stats_riddles_locked)) + "\n"
+                + getString(R.string.stats_next_wake, store.nextWake() > 0
+                        ? Alarms.formatDay(store.nextWake(), Lang.locale(this)) : getString(R.string.stats_none)));
         body(hardestCards());
         body(slowestCards());
 
-        section("Badges (" + deck.badges.size() + ")");
+        section(getString(R.string.parent_badges, deck.badges.size()));
         body(badgeList(deck));
 
-        section("Tables");
+        section(getString(R.string.parent_tables));
         GridLayout grid = new GridLayout(this);
         grid.setColumnCount(4);
         for (int t = 1; t <= 12; t++) {
             final int table = t;
             CheckBox cb = new CheckBox(this);
-            cb.setText(t + "×");
+            cb.setText(getString(R.string.table_short, t));
             cb.setTextSize(20);
             cb.setChecked(settings.tables.contains(t));
             cb.setOnCheckedChangeListener((v, on) -> {
@@ -157,82 +160,84 @@ public class ParentActivity extends Activity {
                 // and only switch the table off once confirmed.
                 v.setChecked(true);
                 if (settings.tables.size() == 1) {
-                    toast("Keep at least one table");
+                    toast(getString(R.string.table_keep_one));
                     return;
                 }
-                new AlertDialog.Builder(this)
-                        .setTitle("Stop practising the " + table + "× table?")
-                        .setMessage("Facts only in this table, like " + table + "\u00A0×\u00A0" + table
-                                + ", won't come up any more. Her progress on them is kept.")
-                        .setPositiveButton("Stop it", (d, w) -> {
+                LayoutAudit.track(new AlertDialog.Builder(this)
+                        .setTitle(getString(R.string.table_stop_title, table))
+                        .setMessage(RiddleCardView.keepSumsTogether(getString(R.string.table_stop_message, table)))
+                        .setPositiveButton(R.string.table_stop, (d, w) -> {
                             TreeSet<Integer> next = new TreeSet<>(settings.tables);
                             next.remove(table);
                             settings.tables = next;
                             AppLog.log(this, "parent: " + table + "x table off");
                             v.setChecked(false);
                         })
-                        .setNegativeButton("Keep it", null)
-                        .show();
+                        .setNegativeButton(R.string.table_keep, null)
+                        .show());
             });
             grid.addView(cb);
         }
         list.addView(grid);
-        row(stepper("Multiply up to", settings.maxFactor, 10, 12, 2, v -> settings.maxFactor = v));
+        row(stepper(getString(R.string.multiply_up_to), settings.maxFactor, 10, 12, 2, v -> settings.maxFactor = v));
 
-        section("Wake-up times");
+        section(getString(R.string.parent_wake_times));
         weekPlans();
 
-        section("Sessions");
-        row(stepper("Cards per session", settings.sessionSize, 1, 20, 1, v -> settings.sessionSize = v));
-        row(stepper("New cards per day", settings.newPerDay, 0, 20, 1, v -> settings.newPerDay = v));
-        row(stepper("Beeps if no answer", settings.beepRepeats, 1, 10, 1, v -> settings.beepRepeats = v));
+        section(getString(R.string.parent_sessions));
+        row(stepper(getString(R.string.cards_per_session), settings.sessionSize, 1, 20, 1, v -> settings.sessionSize = v));
+        row(stepper(getString(R.string.new_per_day), settings.newPerDay, 0, 20, 1, v -> settings.newPerDay = v));
+        row(stepper(getString(R.string.beeps_if_no_answer), settings.beepRepeats, 1, 10, 1, v -> settings.beepRepeats = v));
 
-        section("Sound and screen");
-        body("Beep volume");
+        section(getString(R.string.parent_sound_screen));
+        body(getString(R.string.beep_volume));
         row(slider(settings.volumePercent, 0, 100, v -> settings.volumePercent = v));
-        row(small("Test beep", v -> Chime.wake(this)));
-        body("Brightness");
+        row(small(getString(R.string.test_beep), v -> Chime.wake(this)));
+        body(getString(R.string.brightness));
         row(slider(settings.brightness, 10, 255, v -> {
             settings.brightness = v;
             Kiosk.applyDisplaySettings(this, settings);
         }));
 
-        section("Tools");
-        row(button("Test wake-up in 1 minute", Ui.ORANGE, v -> {
+        section(getString(R.string.parent_language));
+        languages();
+
+        section(getString(R.string.parent_tools));
+        row(button(getString(R.string.test_wake), Ui.ORANGE, v -> {
             store.saveSettings();
             Alarms.scheduleTest(this, 60, true);
-            toast("Turn the screen off and wait a minute");
+            toast(getString(R.string.test_wake_toast));
             finish();
         }));
-        row(button("Change PIN", Ui.BLUE, v -> changePin()));
-        row(button("Reset all progress…", Ui.SOFT_INK, v -> new AlertDialog.Builder(this)
-                .setTitle("Reset all progress?")
-                .setMessage("Every card goes back to new. This cannot be undone.")
-                .setPositiveButton("Reset", (d, w) -> {
+        row(button(getString(R.string.change_pin), Ui.BLUE, v -> changePin()));
+        row(button(getString(R.string.reset_button), Ui.SOFT_INK, v -> LayoutAudit.track(new AlertDialog.Builder(this)
+                .setTitle(R.string.reset_title)
+                .setMessage(R.string.reset_message)
+                .setPositiveButton(R.string.reset, (d, w) -> {
                     store.resetProgress();
                     build();
                 })
-                .setNegativeButton("Cancel", null)
-                .show()));
+                .setNegativeButton(R.string.cancel, null)
+                .show())));
         if (store.inMaintenance(now)) {
-            row(button("Resume kiosk now", Ui.GREEN, v -> {
+            row(button(getString(R.string.resume_kiosk), Ui.GREEN, v -> {
                 Maintenance.end(this);
                 finish();
             }));
         } else {
-            row(button("Exit kiosk for 30 min (maintenance)", Ui.SOFT_INK, v -> exitKiosk()));
+            row(button(getString(R.string.exit_kiosk), Ui.SOFT_INK, v -> exitKiosk()));
         }
-        row(button("Done", Ui.GREEN, v -> finish()));
+        row(button(getString(R.string.done), Ui.GREEN, v -> finish()));
     }
 
-    private static String badgeList(Deck deck) {
-        if (deck.badges.isEmpty()) return "None yet.";
-        java.time.format.DateTimeFormatter fmt = java.time.format.DateTimeFormatter.ofPattern("d MMM");
+    private String badgeList(Deck deck) {
+        if (deck.badges.isEmpty()) return getString(R.string.badges_none);
+        java.time.format.DateTimeFormatter fmt = java.time.format.DateTimeFormatter.ofPattern("d MMM", Lang.locale(this));
         StringBuilder sb = new StringBuilder();
         for (java.util.Map.Entry<String, Long> e : deck.badges.entrySet()) {
             app.timestables.core.Badges.Badge b = app.timestables.core.Badges.byId(e.getKey());
             if (b == null) continue;
-            sb.append(b.emoji).append(' ').append(b.title).append(" — ").append(b.description).append(" (")
+            sb.append(b.emoji).append(' ').append(BadgeText.title(this, b)).append(" — ").append(BadgeText.description(this, b)).append(" (")
                     .append(fmt.format(java.time.Instant.ofEpochMilli(e.getValue()).atZone(java.time.ZoneId.systemDefault())))
                     .append(")\n");
         }
@@ -245,27 +250,27 @@ public class ParentActivity extends Activity {
         for (app.timestables.core.Card c : store.activeCards()) if (c.revealMsAvg > 0) timed.add(c);
         if (timed.isEmpty()) return "";
         Collections.sort(timed, (a, b) -> Long.compare(b.revealMsAvg, a.revealMsAvg));
-        StringBuilder sb = new StringBuilder("Slowest: ");
+        StringBuilder sb = new StringBuilder();
         for (int i = 0; i < Math.min(6, timed.size()); i++) {
             app.timestables.core.Card c = timed.get(i);
-            sb.append(i == 0 ? "" : ", ").append(c.a).append("×").append(c.b)
-                    .append(" (").append(Math.round(c.revealMsAvg / 100.0) / 10.0).append("s)");
+            sb.append(i == 0 ? "" : ", ").append(c.a).append("×").append(c.b).append(" (")
+                    .append(String.format(Lang.locale(this), getString(R.string.seconds), c.revealMsAvg / 1000.0)).append(")");
         }
-        return sb.toString();
+        return getString(R.string.cards_slowest, sb);
     }
 
     private String hardestCards() {
         List<app.timestables.core.Card> seen = new ArrayList<>();
         for (app.timestables.core.Card c : store.activeCards()) if (c.lapses > 0 || c.tricky) seen.add(c);
-        if (seen.isEmpty()) return "No forgotten cards yet.";
+        if (seen.isEmpty()) return getString(R.string.cards_no_forgotten);
         Collections.sort(seen, (a, b) -> a.lapses != b.lapses
                 ? Integer.compare(b.lapses, a.lapses) : Double.compare(a.ease, b.ease));
-        StringBuilder sb = new StringBuilder("Trickiest: ");
+        StringBuilder sb = new StringBuilder();
         for (int i = 0; i < Math.min(6, seen.size()); i++) {
             app.timestables.core.Card c = seen.get(i);
             sb.append(i == 0 ? "" : ", ").append(c.a).append("×").append(c.b).append(c.tricky ? " 💪" : "");
         }
-        return sb.toString();
+        return getString(R.string.cards_trickiest, sb);
     }
 
     private void exitKiosk() {
@@ -277,23 +282,51 @@ public class ParentActivity extends Activity {
         try {
             startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (RuntimeException e) {
-            toast("Settings unavailable: " + e.getMessage());
+            toast(getString(R.string.settings_unavailable, e.getMessage()));
         }
         finish();
     }
 
     private void changePin() {
-        PinPad.choose(this, "New PIN (4-8 digits)", pin -> {
+        PinPad.choose(this, getString(R.string.pin_new), pin -> {
             store.setPinHash(PinHasher.hash(pin));
             AppLog.log(this, "parent PIN changed");
-            toast("PIN changed");
+            toast(getString(R.string.pin_changed));
         });
+    }
+
+    // ---------------------------------------------------------------- language
+
+    /**
+     * One button per language, the one in use highlighted. Switching saves straight away and redraws
+     * parent mode in the new language; the kiosk follows when parent mode closes.
+     */
+    private void languages() {
+        LinearLayout r = hbox();
+        String current = Lang.code(this);
+        for (int i = 0; i < Lang.SUPPORTED.size(); i++) {
+            String code = Lang.SUPPORTED.get(i);
+            boolean on = code.equals(current);
+            Button b = Ui.button(this, Lang.NAMES.get(i), on ? Ui.BOOK_PURPLE : Ui.FAINT, 16);
+            if (!on) b.setTextColor(Ui.INK);
+            b.setOnClickListener(v -> {
+                if (code.equals(Lang.code(this))) return;
+                settings.language = code;
+                store.saveSettings();
+                AppLog.log(this, "parent: language " + code);
+                recreate();
+            });
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, Ui.dp(this, 48), 1f);
+            if (i > 0) p.setMarginStart(Ui.dp(this, 8));
+            r.addView(b, p);
+        }
+        row(r);
     }
 
     // ---------------------------------------------------------------- week plans
 
-    private static String weekName(String which) {
-        return Settings.HOLIDAY.equals(which) ? "Holiday weeks" : "School weeks";
+    private String weekName(String which) {
+        return getString(Settings.HOLIDAY.equals(which) ? R.string.holiday_weeks : R.string.school_weeks);
     }
 
     /**
@@ -322,12 +355,12 @@ public class ParentActivity extends Activity {
         inUse.setGravity(Gravity.START);
         use.addView(inUse, new LinearLayout.LayoutParams(0, -2, 1f));
         if (editing.equals(settings.week)) {
-            inUse.setText("In use now.");
+            inUse.setText(R.string.plan_in_use);
         } else {
-            inUse.setText("Not in use.");
-            use.addView(small("Use from now", v -> {
+            inUse.setText(R.string.plan_not_in_use);
+            use.addView(small(getString(R.string.plan_use_now), v -> {
                 settings.week = editing;
-                AppLog.log(this, "parent: " + weekName(editing).toLowerCase(java.util.Locale.UK) + " in use");
+                AppLog.log(this, "parent: " + editing + " weeks in use");
                 build();
             }));
         }
@@ -338,26 +371,33 @@ public class ParentActivity extends Activity {
 
         TextView qt = Ui.text(this, 18, Ui.INK, true);
         qt.setGravity(Gravity.START);
-        qt.setText("Quiet hours");
+        qt.setText(R.string.quiet_hours);
         qt.setPadding(0, Ui.dp(this, 14), 0, 0);
         list.addView(qt);
-        body("No calls and no playing.");
+        body(getString(R.string.quiet_hours_note));
         LinearLayout q = hbox();
-        q.addView(small("From " + plan.quietStart, v -> pickTime(plan.quietStart, p -> {
+        q.addView(small(getString(R.string.quiet_from, plan.quietStart), v -> pickTime(plan.quietStart, p -> {
             plan.quietStart = p;
             build();
         })));
-        q.addView(small("To " + plan.quietEnd, v -> pickTime(plan.quietEnd, p -> {
+        q.addView(small(getString(R.string.quiet_to, plan.quietEnd), v -> pickTime(plan.quietEnd, p -> {
             plan.quietEnd = p;
             build();
         })));
         row(q);
     }
 
+    /** "Monday" ("Maandag" in Dutch, where day names are lower case) or "Mon" ("ma"). */
+    private String dayName(DayOfWeek d, java.time.format.TextStyle style) {
+        java.util.Locale locale = Lang.locale(this);
+        String n = d.getDisplayName(style, locale);
+        return style == java.time.format.TextStyle.FULL ? n.substring(0, 1).toUpperCase(locale) + n.substring(1) : n;
+    }
+
     /** One day: its name, "copy the day before", and its times as buttons (tap to change or remove). */
     private void dayTimes(WeekPlan plan, DayOfWeek d) {
-        String name = d.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.UK);
-        String before = WeekPlan.shortName(d.minus(1));
+        String name = dayName(d, java.time.format.TextStyle.FULL);
+        String before = dayName(d.minus(1), java.time.format.TextStyle.SHORT);
         boolean first = d == DayOfWeek.MONDAY;
 
         LinearLayout head = hbox();
@@ -367,10 +407,10 @@ public class ParentActivity extends Activity {
         head.addView(label, new LinearLayout.LayoutParams(0, -2, 1f));
         if (!first && plan.sameAsPreviousDay(d)) {
             TextView same = Ui.text(this, 15, Ui.SOFT_INK, false);
-            same.setText("same as " + before);
+            same.setText(getString(R.string.same_as, before));
             head.addView(same);
         } else if (!first) {
-            head.addView(small("Copy " + before, v -> {
+            head.addView(small(getString(R.string.copy_day, before), v -> {
                 plan.copyPreviousDay(d);
                 build();
             }));
@@ -390,9 +430,9 @@ public class ParentActivity extends Activity {
                 b.setTextColor(Ui.SOFT_INK);
                 b.setPaintFlags(b.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
             }
-            b.setOnClickListener(v -> new AlertDialog.Builder(this)
-                    .setTitle(name + " " + t + (quiet ? " (in quiet hours: no call)" : ""))
-                    .setItems(new String[] {"Change time…", "Remove"}, (dlg, which) -> {
+            b.setOnClickListener(v -> LayoutAudit.track(new AlertDialog.Builder(this)
+                    .setTitle(getString(quiet ? R.string.time_title_quiet : R.string.time_title, name, t))
+                    .setItems(new String[] {getString(R.string.time_change), getString(R.string.time_remove)}, (dlg, which) -> {
                         if (which == 0) {
                             pickTime(t, picked -> {
                                 plan.remove(d, t);
@@ -404,7 +444,7 @@ public class ParentActivity extends Activity {
                             build();
                         }
                     })
-                    .show());
+                    .show()));
             grid.addView(b, cell());
         }
         if (times.size() < WeekPlan.MAX_PER_DAY) {
@@ -430,16 +470,16 @@ public class ParentActivity extends Activity {
             return;
         }
         String[] items = new String[offer.size() + 1];
-        String from = d.minus(1).getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.UK);
-        for (int i = 0; i < offer.size(); i++) items[i] = offer.get(i) + "  (as on " + from + ")";
-        items[offer.size()] = "Another time…";
-        new AlertDialog.Builder(this)
-                .setTitle("Add a call on " + name)
+        String from = dayName(d.minus(1), java.time.format.TextStyle.FULL);
+        for (int i = 0; i < offer.size(); i++) items[i] = getString(R.string.time_as_on, offer.get(i), from);
+        items[offer.size()] = getString(R.string.time_other);
+        LayoutAudit.track(new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.time_add_title, name))
                 .setItems(items, (dlg, which) -> {
                     if (which < offer.size()) add.onTime(offer.get(which));
                     else pickTime(suggest, add);
                 })
-                .show();
+                .show());
     }
 
     private GridLayout.LayoutParams cell() {
@@ -457,8 +497,10 @@ public class ParentActivity extends Activity {
     private interface IntCallback { void onValue(int v); }
 
     private void pickTime(LocalTime initial, TimeCallback cb) {
-        new TimePickerDialog(this, (v, h, m) -> cb.onTime(LocalTime.of(h, m)),
-                initial.getHour(), initial.getMinute(), true).show();
+        TimePickerDialog picker = new TimePickerDialog(this, (v, h, m) -> cb.onTime(LocalTime.of(h, m)),
+                initial.getHour(), initial.getMinute(), true);
+        picker.show();
+        LayoutAudit.track(picker);
     }
 
     // ---------------------------------------------------------------- view helpers
@@ -533,6 +575,12 @@ public class ParentActivity extends Activity {
             shown.setText(String.valueOf(current[0]));
             cb.onValue(current[0]);
         });
+        // Narrow − and + leave the label room for long words ("Keersommen") without splitting them.
+        for (Button b : new Button[] {minus, plus}) {
+            b.setMinWidth(0);
+            b.setMinimumWidth(0);
+            b.getLayoutParams().width = Ui.dp(this, 56);
+        }
         r.addView(minus);
         r.addView(shown, new LinearLayout.LayoutParams(Ui.dp(this, 48), -2));
         r.addView(plus);

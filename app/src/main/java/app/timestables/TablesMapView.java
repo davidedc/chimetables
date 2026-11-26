@@ -23,7 +23,7 @@ final class TablesMapView extends View {
     static final int[] COLORS = {
         Color.parseColor("#ECE2D4"), Color.parseColor("#FFE2B4"), Color.parseColor("#FFC85A"), Color.parseColor("#F2A200"),
     };
-    static final String[] NAMES = {"Not met yet", "Learning", "Know it", "Mastered"};
+    static final int[] NAMES = {R.string.map_not_met, R.string.map_learning, R.string.map_know, R.string.map_mastered};
 
     private final Paint cell = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint label = new Paint(Paint.ANTI_ALIAS_FLAG);

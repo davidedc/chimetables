@@ -86,7 +86,7 @@ public class BadgesTest {
         List<String> ids = evaluate(100, null);
         assertTrue(ids.contains("table_2"));
         assertFalse(ids.contains("table_3"));
-        assertEquals("2× master", Badges.byId("table_2").title);
+        assertEquals(2, Badges.byId("table_2").table);
     }
 
     @Test
@@ -108,6 +108,6 @@ public class BadgesTest {
 
     @Test
     public void everyBadgeIdResolves() {
-        for (Badges.Badge b : Badges.FIXED) assertEquals(b.title, Badges.byId(b.id).title);
+        for (Badges.Badge b : Badges.FIXED) assertEquals(b.emoji, Badges.byId(b.id).emoji);
     }
 }

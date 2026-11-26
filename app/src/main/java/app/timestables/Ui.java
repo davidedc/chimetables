@@ -73,7 +73,75 @@ final class Ui {
         t.setTextColor(color);
         t.setGravity(Gravity.CENTER);
         if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        // Whole words only: no "nou-ghts" (lines break at spaces and hyphens that are in the text).
+        t.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
         return t;
+    }
+
+    /**
+     * Text that shrinks to fit its box, between {@code minSp} and {@code maxSp} (Android's uniform
+     * autosize), but never grows so big that a word has to be split: autosize alone happily breaks
+     * "Superster!" or "dobbelsteen" over two lines to make them bigger, and Dutch has long words. The
+     * largest size is capped so the longest word fits the width. Android doesn't break lines at a
+     * hyphen inside a word, so "noughts-and-crosses" counts as one word unless it carries a break
+     * point (zero-width space) after each hyphen, as riddle texts do.
+     */
+    static void autoSize(TextView t, int minSp, int maxSp, int stepSp) {
+        t.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+        WordFit fit = new WordFit(t, minSp, maxSp, stepSp);
+        t.addOnLayoutChangeListener(fit);
+        t.addTextChangedListener(fit);
+        fit.apply(maxSp);
+    }
+
+    private static final class WordFit implements android.view.View.OnLayoutChangeListener, android.text.TextWatcher {
+        private final TextView t;
+        private final int min, max, step;
+        private final android.text.TextPaint paint = new android.text.TextPaint();
+        private int cap = -1;
+
+        WordFit(TextView t, int min, int max, int step) {
+            this.t = t;
+            this.min = min;
+            this.max = max;
+            this.step = step;
+        }
+
+        /** The largest size (sp) at which every word of the text fits the width; {@link #max} if unknown. */
+        private int largest() {
+            int width = t.getWidth() - t.getTotalPaddingLeft() - t.getTotalPaddingRight();
+            if (width <= 0) return max;
+            paint.set(t.getPaint());
+            paint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, max, t.getResources().getDisplayMetrics()));
+            float widest = 0;
+            for (String word : t.getText().toString().split("[\\s\u200B]+")) widest = Math.max(widest, paint.measureText(word));
+            if (widest <= width) return max;
+            int sp = (int) Math.floor(max * width / widest) - 1;
+            sp -= (sp - min) % step; // on the autosize steps
+            return Math.max(min, sp);
+        }
+
+        void apply(int sp) {
+            if (sp == cap) return;
+            cap = sp;
+            t.setAutoSizeTextTypeUniformWithConfiguration(min, Math.max(min, sp), step, TypedValue.COMPLEX_UNIT_SP);
+        }
+
+        @Override
+        public void onLayoutChange(android.view.View v, int l, int top, int r, int b, int ol, int ot, int or, int ob) {
+            if (r - l != or - ol) t.post(() -> apply(largest()));
+        }
+
+        @Override
+        public void afterTextChanged(android.text.Editable e) {}
+
+        @Override
+        public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+        @Override
+        public void onTextChanged(CharSequence s, int start, int before, int count) {
+            apply(largest());
+        }
     }
 
     static Button button(Context c, String label, int color, float sp) {

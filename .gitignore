@@ -29,3 +29,6 @@ logs/
 
 # Personal pictures for the celebration stickers (photos of real people): never committed
 family-assets/
+
+# Python caches (tools/)
+__pycache__/

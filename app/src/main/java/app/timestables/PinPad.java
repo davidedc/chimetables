@@ -40,9 +40,10 @@ final class PinPad {
 
         GridLayout grid = new GridLayout(activity);
         grid.setColumnCount(3);
-        String[] keys = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", "OK"};
+        final String ok = activity.getString(R.string.pin_ok);
+        String[] keys = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "⌫", "0", ok};
         for (String key : keys) {
-            Button b = Ui.button(activity, key, "OK".equals(key) ? Ui.GREEN : Ui.BLUE, 24);
+            Button b = Ui.button(activity, key, ok.equals(key) ? Ui.GREEN : Ui.BLUE, 24);
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
             lp.width = Ui.dp(activity, 84);
             lp.height = Ui.dp(activity, 64);
@@ -51,7 +52,7 @@ final class PinPad {
             b.setOnClickListener(v -> {
                 if ("⌫".equals(key)) {
                     if (pin.length() > 0) pin.setLength(pin.length() - 1);
-                } else if ("OK".equals(key)) {
+                } else if (ok.equals(key)) {
                     dialog.dismiss();
                     listener.onPin(pin.toString());
                     return;
@@ -68,7 +69,7 @@ final class PinPad {
         gp.gravity = Gravity.CENTER_HORIZONTAL;
         root.addView(grid, gp);
 
-        Button cancel = Ui.button(activity, "Cancel", Ui.SOFT_INK, 18);
+        Button cancel = Ui.button(activity, activity.getString(R.string.pin_cancel), Ui.SOFT_INK, 18);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, Ui.dp(activity, 52));
         cp.topMargin = Ui.dp(activity, 8);
         cancel.setOnClickListener(v -> dialog.dismiss());
@@ -77,18 +78,19 @@ final class PinPad {
         dialog.setContentView(root);
         dialog.getWindow().setLayout(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         dialog.show();
+        LayoutAudit.track(dialog);
     }
 
     /** Asks for a new PIN twice; calls back only with a valid PIN typed the same both times. */
     static void choose(Activity activity, String title, Listener listener) {
         show(activity, title, pin -> {
             if (!PinHasher.isValidPin(pin)) {
-                Toast.makeText(activity, "PIN must be 4-8 digits", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, R.string.pin_invalid, Toast.LENGTH_SHORT).show();
                 return;
             }
-            show(activity, "Type the same PIN again", again -> {
+            show(activity, activity.getString(R.string.pin_again), again -> {
                 if (!again.equals(pin)) {
-                    Toast.makeText(activity, "The PINs didn't match. Nothing changed.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(activity, R.string.pin_mismatch, Toast.LENGTH_LONG).show();
                     return;
                 }
                 listener.onPin(pin);

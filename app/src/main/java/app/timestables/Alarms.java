@@ -91,6 +91,12 @@ public final class Alarms {
                 .format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()));
     }
 
+    /** For parent mode: "Thu 26 Nov 20:30", in the app's language. */
+    public static String formatDay(long millis, java.util.Locale locale) {
+        return DateTimeFormatter.ofPattern("EEE d MMM HH:mm", locale)
+                .format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()));
+    }
+
     public static String formatTime(long millis) {
         return DateTimeFormatter.ofPattern("HH:mm").format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()));
     }

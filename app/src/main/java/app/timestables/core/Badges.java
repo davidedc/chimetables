@@ -8,22 +8,26 @@ import java.util.Map;
 
 /** Achievement badges. Each is awarded once and remembered in {@link Deck#badges}. */
 public final class Badges {
+    /** A badge: its names and descriptions are string resources badge_<id> and badge_<id>_desc. */
     public static final class Badge {
         public final String id;
         public final String emoji;
-        public final String title;
-        public final String description;
+        /** For a table badge ("7× master"), the table; 0 for the fixed badges. */
+        public final int table;
 
-        Badge(String id, String emoji, String title, String description) {
+        Badge(String id, String emoji, int table) {
             this.id = id;
             this.emoji = emoji;
-            this.title = title;
-            this.description = description;
+            this.table = table;
+        }
+
+        Badge(String id, String emoji) {
+            this(id, emoji, 0);
         }
 
         @Override
         public String toString() {
-            return emoji + " " + title;
+            return emoji + " " + id;
         }
     }
 
@@ -34,27 +38,27 @@ public final class Badges {
 
     /** Fixed badges, in display order. Table badges ("7x master") are generated per table. */
     public static final List<Badge> FIXED = Arrays.asList(
-            new Badge("first_session", "🌱", "First steps", "Played for the first time"),
-            new Badge("streak_3", "🔥", "On a roll", "Practised 3 days in a row"),
-            new Badge("streak_7", "📅", "Week warrior", "Practised 7 days in a row"),
-            new Badge("streak_14", "🚀", "Unstoppable", "Practised 14 days in a row"),
-            new Badge("streak_30", "🏆", "Habit hero", "Practised 30 days in a row"),
-            new Badge("perfect_1", "🎯", "Bullseye", "Every card right first time in one play"),
-            new Badge("perfect_10", "💎", "Diamond", "10 perfect plays"),
-            new Badge("early_bird", "🐦", "Early bird", "Morning practice on 5 different days"),
-            new Badge("full_house", "🏠", "Full house", "Answered every call in one day"),
-            new Badge("speedy", "⚡", "Lightning", "10 quick right answers in a row"),
-            new Badge("comeback", "💪", "Comeback", "Beat a tricky card"),
-            new Badge("answers_100", "💯", "Century", "100 answers"),
-            new Badge("answers_500", "🎖️", "Super 500", "500 answers"),
-            new Badge("answers_1000", "👑", "Thousand club", "1000 answers"),
-            new Badge("half_way", "🌓", "Half way", "Half of your cards mastered"),
-            new Badge("champion", "🌕", "Times tables champion", "Every card mastered"));
+            new Badge("first_session", "🌱"),
+            new Badge("streak_3", "🔥"),
+            new Badge("streak_7", "📅"),
+            new Badge("streak_14", "🚀"),
+            new Badge("streak_30", "🏆"),
+            new Badge("perfect_1", "🎯"),
+            new Badge("perfect_10", "💎"),
+            new Badge("early_bird", "🐦"),
+            new Badge("full_house", "🏠"),
+            new Badge("speedy", "⚡"),
+            new Badge("comeback", "💪"),
+            new Badge("answers_100", "💯"),
+            new Badge("answers_500", "🎖️"),
+            new Badge("answers_1000", "👑"),
+            new Badge("half_way", "🌓"),
+            new Badge("champion", "🌕"));
 
     private Badges() {}
 
     public static Badge table(int t) {
-        return new Badge("table_" + t, "🏅", t + "× master", "Mastered the " + t + " times table");
+        return new Badge("table_" + t, "🏅", t);
     }
 
     /** Looks up any badge by id, including table badges. */

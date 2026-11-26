@@ -24,7 +24,6 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -37,7 +36,7 @@ final class BookView extends FrameLayout {
     private static final int STICKERS = 0, BADGES = 1, MAP = 2, RIDDLES = 3;
     /** dp from the screen edge to the title, tabs, headings and grids. */
     private static final int EDGE = 15;
-    private static final String[] TABS = {"Stickers", "🏅 Badges", "🗺️ Map", "🧩 Riddles"};
+    private static final int[] TABS = {R.string.tab_stickers, R.string.tab_badges, R.string.tab_map, R.string.tab_riddles};
     /** Badges that stay a surprise until earned. "Lightning" is about speed, which she is never shown. */
     private static final List<String> SECRET = java.util.Arrays.asList("speedy", "comeback");
 
@@ -73,7 +72,7 @@ final class BookView extends FrameLayout {
         top.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = Ui.text(c, 26, Ui.INK, true);
         title.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        title.setText("📒 My book");
+        title.setText(R.string.book_title);
         title.setPadding(Ui.dp(c, EDGE - 12), 0, 0, 0);
         top.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
         TextView close = Ui.text(c, 22, Ui.INK, true);
@@ -129,7 +128,10 @@ final class BookView extends FrameLayout {
             t.setBackground(bg);
             t.setTextColor(on ? Color.WHITE : Ui.INK);
             // There is no sticker emoji: this tab uses the sticker icon, coloured like the text.
-            if (i == STICKERS) t.setText(StickerIcon.before(TABS[STICKERS], on ? Color.WHITE : Ui.INK, Ui.dp(getContext(), 17)));
+            if (i == STICKERS) {
+                t.setText(StickerIcon.before(getContext().getString(TABS[STICKERS]), on ? Color.WHITE : Ui.INK,
+                        Ui.dp(getContext(), 17)));
+            }
         }
         page.removeAllViews();
         View v;
@@ -187,11 +189,11 @@ final class BookView extends FrameLayout {
         if (locked) for (String s : starter) if (!owned.contains(s)) slots.add(null); // unknown ones as "?"
 
         LinearLayout col = column(c);
-        String head = owned.isEmpty() ? "No stickers yet"
-                : locked ? owned.size() + " of " + starter.size() + " stickers"
-                : owned.size() + (owned.size() == 1 ? " sticker" : " stickers");
-        col.addView(heading(c, head, locked && !owned.isEmpty() ? "Collect them all!" : owned.isEmpty()
-                ? "A great play earns a sticker." : "Tap one to see it big."));
+        String head = owned.isEmpty() ? c.getString(R.string.stickers_none)
+                : locked ? c.getString(R.string.stickers_of, owned.size(), starter.size())
+                : c.getResources().getQuantityString(R.plurals.stickers_count, owned.size(), owned.size());
+        col.addView(heading(c, head, c.getString(locked && !owned.isEmpty() ? R.string.stickers_collect
+                : owned.isEmpty() ? R.string.stickers_how : R.string.stickers_tap)));
         LinearLayout row = null;
         for (int i = 0; i < slots.size(); i++) {
             if (i % 3 == 0) {
@@ -241,7 +243,7 @@ final class BookView extends FrameLayout {
         phrase.setPadding(Ui.dp(c, 16), Ui.dp(c, 16), Ui.dp(c, 16), 0);
         big.addView(phrase, new LinearLayout.LayoutParams(-1, -2));
         TextView close = Ui.text(c, 15, Ui.NIGHT_INK, false);
-        close.setText("Tap anywhere to close");
+        close.setText(R.string.tap_to_close);
         close.setPadding(0, Ui.dp(c, 18), 0, 0);
         big.addView(close, new LinearLayout.LayoutParams(-1, -2));
         big.setOnClickListener(v -> removeView(big));
@@ -259,29 +261,34 @@ final class BookView extends FrameLayout {
         Settings s = store.settings();
         LinearLayout col = column(c);
         int total = Badges.FIXED.size() + s.tables.size();
-        col.addView(heading(c, deck.badges.size() + " of " + total + " badges",
-                deck.badges.isEmpty() ? "Play to earn your first one!" : null));
+        col.addView(heading(c, c.getString(R.string.badges_of, deck.badges.size(), total),
+                deck.badges.isEmpty() ? c.getString(R.string.badges_first) : null));
 
         List<Map.Entry<String, Long>> earned = new ArrayList<>(deck.badges.entrySet());
         earned.sort((x, y) -> Long.compare(y.getValue(), x.getValue()));
-        SimpleDateFormat day = new SimpleDateFormat("d MMM", Locale.UK);
+        SimpleDateFormat day = new SimpleDateFormat("d MMM", Lang.locale(c));
         for (Map.Entry<String, Long> e : earned) {
             Badges.Badge b = Badges.byId(e.getKey());
             if (b == null || b.id.startsWith("table_")) continue;
-            col.addView(badgeRow(c, b.emoji, b.title, b.description, "Earned " + day.format(new Date(e.getValue())), true));
+            col.addView(badgeRow(c, b.emoji, BadgeText.title(c, b), BadgeText.description(c, b),
+                    c.getString(R.string.badge_earned, day.format(new Date(e.getValue()))), true));
         }
         boolean header = false;
         for (Badges.Badge b : Badges.FIXED) {
             if (deck.badges.containsKey(b.id)) continue;
             if (!header) {
-                col.addView(section(c, "Still to find"));
+                col.addView(section(c, c.getString(R.string.badges_still)));
                 header = true;
             }
-            if (SECRET.contains(b.id)) col.addView(badgeRow(c, "❓", "Secret badge", "Keep playing to find it!", null, false));
-            else col.addView(badgeRow(c, b.emoji, b.title, b.description, null, false));
+            if (SECRET.contains(b.id)) {
+                col.addView(badgeRow(c, "❓", c.getString(R.string.badge_secret), c.getString(R.string.badge_secret_desc),
+                        null, false));
+            } else {
+                col.addView(badgeRow(c, b.emoji, BadgeText.title(c, b), BadgeText.description(c, b), null, false));
+            }
         }
 
-        col.addView(section(c, "Times-table masters"));
+        col.addView(section(c, c.getString(R.string.badges_tables)));
         LinearLayout row = null;
         int i = 0;
         for (int t : s.tables) {
@@ -291,7 +298,7 @@ final class BookView extends FrameLayout {
             }
             boolean got = deck.badges.containsKey(Badges.table(t).id);
             TextView chip = Ui.text(c, 17, got ? Color.WHITE : Ui.SOFT_INK, true);
-            chip.setText(got ? "🏅" + t : t + "×");
+            chip.setText(got ? "🏅" + t : c.getString(R.string.table_short, t));
             chip.setBackground(rounded(got ? Ui.GOLD : Ui.FAINT, 14));
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1f);
             int m = Ui.dp(c, EDGE - 12);
@@ -301,7 +308,7 @@ final class BookView extends FrameLayout {
         while (row != null && row.getChildCount() < 6) row.addView(new View(c), new LinearLayout.LayoutParams(0, -1, 1f));
         TextView note = Ui.text(c, 14, Ui.SOFT_INK, false);
         note.setGravity(Gravity.START);
-        note.setText("Master every fact in a table to win its medal.");
+        note.setText(R.string.badges_tables_note);
         note.setPadding(Ui.dp(c, EDGE - 12), Ui.dp(c, 6), 0, Ui.dp(c, 6));
         col.addView(note);
         return scroll(c, col);
@@ -350,7 +357,7 @@ final class BookView extends FrameLayout {
         for (Card card : active) counts[TablesMapView.level(card)]++;
 
         LinearLayout col = column(c);
-        col.addView(heading(c, "Times-table map", null));
+        col.addView(heading(c, c.getString(R.string.map_title), null));
         TablesMapView map = new TablesMapView(c);
         map.bind(s.tables, s.maxFactor, store.deck().cards);
         col.addView(map, new LinearLayout.LayoutParams(-1, -2));
@@ -373,13 +380,13 @@ final class BookView extends FrameLayout {
             item.addView(swatch, sp);
             TextView t = Ui.text(c, 15, Ui.INK, false);
             t.setGravity(Gravity.START);
-            t.setText(TablesMapView.NAMES[i] + "  " + counts[i]);
+            t.setText(c.getString(TablesMapView.NAMES[i]) + "  " + counts[i]);
             item.addView(t);
             legend.addView(item, new LinearLayout.LayoutParams(0, -1, 1f));
         }
         TextView note = Ui.text(c, 14, Ui.SOFT_INK, false);
         note.setGravity(Gravity.START);
-        note.setText("Every fact you've met shows its answer. Facts turn gold once you've known them for 3 weeks.");
+        note.setText(R.string.map_note);
         note.setPadding(Ui.dp(c, EDGE - 12), Ui.dp(c, 8), Ui.dp(c, EDGE - 12), 0);
         col.addView(note);
         return scroll(c, col);
@@ -396,7 +403,7 @@ final class BookView extends FrameLayout {
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
         if (cards.isEmpty()) {
-            col.addView(heading(c, "No riddles yet", "Your first play of the day brings a new riddle."));
+            col.addView(heading(c, c.getString(R.string.riddles_none), c.getString(R.string.riddles_how)));
             return col;
         }
         if (riddleIndex < 0 || riddleIndex >= cards.size()) riddleIndex = cards.size() - 1;
@@ -428,21 +435,20 @@ final class BookView extends FrameLayout {
                 boolean latest = i == cards.size() - 1;
                 Deck.DealtRiddle dealt = deck.riddles.get(i);
                 Riddle r = cards.get(i);
-                label.setText("Riddle " + (i + 1) + " of " + cards.size());
+                label.setText(c.getString(R.string.riddles_of, i + 1, cards.size()));
                 prev.setAlpha(i > 0 ? 1f : 0.3f);
                 next.setAlpha(latest ? 0.3f : 1f);
                 if (r == null) {
                     card.setVisibility(INVISIBLE);
-                    hint.setText("This riddle has been taken out of the box.");
+                    hint.setText(R.string.riddle_gone);
                     return;
                 }
                 card.setVisibility(VISIBLE);
                 // A card she hasn't opened yet (she walked off after playing) is still sealed here.
                 boolean sealed = latest && !dealt.opened;
                 card.bind(r, i + 1, !latest, sealed);
-                String answerWhen = "🔒 The answer comes with your first play "
-                        + (dealt.day == today ? "tomorrow." : "today.");
-                hint.setText(sealed ? "Tap the seal to open it." : latest ? answerWhen : "Tap the card to turn it over.");
+                String answerWhen = c.getString(dealt.day == today ? R.string.riddle_answer_tomorrow : R.string.riddle_answer_today);
+                hint.setText(sealed ? c.getString(R.string.riddle_open_seal) : latest ? answerWhen : c.getString(R.string.riddle_turn));
                 card.setListener(() -> {
                     if (!latest || dealt.opened) return;
                     onSealBroken.run();
@@ -485,9 +491,9 @@ final class BookView extends FrameLayout {
         banner.setClickable(true);
         TextView t = Ui.text(c, 20, Color.WHITE, true);
         t.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-        t.setText("🔔 Time to play!");
+        t.setText(R.string.time_to_play);
         banner.addView(t, new LinearLayout.LayoutParams(0, -2, 1f));
-        Button go = Ui.button(c, "▶ Play", Color.WHITE, 22);
+        Button go = Ui.button(c, c.getString(R.string.play), Color.WHITE, 22);
         go.setTextColor(Ui.ORANGE);
         go.setOnClickListener(v -> play.run());
         banner.addView(go, new LinearLayout.LayoutParams(Ui.dp(c, 120), Ui.dp(c, 54)));

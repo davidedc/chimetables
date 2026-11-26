@@ -79,7 +79,9 @@ adb shell am broadcast -n app.timestables/.CommandReceiver -a app.timestables.cm
 ```
 
 The commands are `STATUS`, `PROVISION`, `HARDEN`, `ALLOW_INSTALLS`, `UNHARDEN`, `SET_PIN`,
-`TEST_WAKE`, `SETTINGS`, `SET_TIME`, `RESTRICT`, `CAPTURE`, `SCHEDULE`, `BEEP` and `RESET_PROGRESS`.
+`TEST_WAKE`, `SETTINGS`, `SET_TIME`, `RESTRICT`, `CAPTURE`, `SANDBOX`, `SCHEDULE`, `BEEP`,
+`RESET_PROGRESS`, and `AUDIT`, `AUDIT_RIDDLES`, `AUDIT_PHRASES` (text that doesn't fit, see the
+README's [Languages](../README.md#languages)).
 `scripts/env.sh` wraps them as `app_cmd`.
 
 ## Data
@@ -87,7 +89,8 @@ The commands are `STATUS`, `PROVISION`, `HARDEN`, `ALLOW_INSTALLS`, `UNHARDEN`, 
 | What | Where | Notes |
 |---|---|---|
 | cards, streaks, badges, stickers collected, riddles dealt | `progress.json` in app-private storage | written atomically after every answer; a corrupt file is kept aside, not lost. Riddles are stored by a hash of the question, so the list can change |
-| riddles | `assets/riddles.txt` (+ optional `riddles-family.txt`) | in the APK; see the README |
+| riddles | `assets/<lang>/riddles.txt` (+ optional `riddles-family.txt`) | in the APK, one bank per language; see the README |
+| texts | `res/values/strings.xml`, `res/values-nl/strings.xml` | in the APK; the language is the player's own unless the settings pick one |
 | settings | `settings.json` in app-private storage | parent mode or `scripts/settings.sh`; holds both week plans and which is in use. A file from before week plans becomes the holiday plan, still in use |
 | parent PIN | SharedPreferences | salted PBKDF2-HMAC-SHA256 hash (20,000 iterations); wrong PINs lock it out for a minute, doubling |
 | event log | `/sdcard/Android/data/app.timestables/files/app.log` | wakes, chimes, sessions, policies; rotates at 512 KB |

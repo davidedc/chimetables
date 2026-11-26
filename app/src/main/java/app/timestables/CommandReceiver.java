@@ -31,8 +31,11 @@ import java.util.List;
  *   SET_TIME --el millis <epoch ms>        (auto time is switched off)
  *   RESTRICT --es add|clear no_safe_boot
  *   CAPTURE --ez allow true|false          screenshots (blocked unless allowed)
- *   SANDBOX --ez on true|false [--es progress file.json] [--ez force true]
- *                                          a throwaway copy on screen (see Store); ends at screen off
+ *   SANDBOX --ez on true|false [--es progress file.json] [--ez force true] [--ez keep true]
+ *                                          a throwaway copy on screen (see Store); ends at screen off,
+ *                                          unless keep (screen tours), after 20 min, or at a real call
+ *   AUDIT | AUDIT_RIDDLES | AUDIT_PHRASES  text that doesn't fit: on screen now, every riddle on the
+ *                                          riddle cards showing, every sticker phrase on a done screen
  *   SCHEDULE | BEEP | RESET_PROGRESS
  * </pre>
  */
@@ -125,8 +128,18 @@ public class CommandReceiver extends BroadcastReceiver {
                         .setAction(KioskActivity.ACTION_SANDBOX)
                         .putExtra("on", on)
                         .putExtra("progress", intent.getStringExtra("progress"))
+                        .putExtra("keep", intent.getBooleanExtra("keep", false))
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP));
                 return on ? "sandbox requested: check STATUS for sandbox=on" : "sandbox ending";
+            }
+            case "AUDIT":
+                return audit(LayoutAudit.screen());
+            case "AUDIT_RIDDLES":
+                return audit(LayoutAudit.riddles());
+            case "AUDIT_PHRASES": {
+                android.app.Activity a = LayoutAudit.current();
+                if (!(a instanceof KioskActivity)) return "ERROR needs the kiosk's done screen";
+                return audit(((KioskActivity) a).auditPhrases());
             }
             case "SCHEDULE":
                 return "next wake " + Alarms.format(Alarms.scheduleNext(context, "adb"));
@@ -141,8 +154,16 @@ public class CommandReceiver extends BroadcastReceiver {
         }
     }
 
+    /** "ok" or the problems, one per line (the first line of riddle and phrase audits says what was tried). */
+    private static String audit(List<String> found) {
+        int problems = 0;
+        for (String f : found) if (!f.startsWith("(") && !f.matches("^\\d+ (riddles|phrases).*")) problems++;
+        return (problems == 0 ? "ok" : problems + " problem(s)") + (found.isEmpty() ? "" : "\n" + String.join("\n", found));
+    }
+
     private static String status(Context context) {
         Store store = Store.get(context);
+        Context lang = Lang.apply(context);
         Settings s = store.settings();
         long now = System.currentTimeMillis();
         List<?> active = store.activeCards();
@@ -163,8 +184,9 @@ public class CommandReceiver extends BroadcastReceiver {
                 + " cards=" + active.size() + " due=" + stats.due + " unseen=" + stats.unseen
                 + " sessionSize=" + s.sessionSize + " week=" + s.week
                 + " today=" + s.plan().on(today).toString().replace(" ", "")
-                + " stickers=" + store.deck().stickers.size() + " newStickersLeft=" + store.deck().stickersLeft(Stickers.more(context))
-                + " riddles=" + (store.deck().unlockedDay > 0 ? store.deck().riddles.size() + "/" + RiddleBank.get(context).size() : "locked")
+                + " lang=" + Lang.code(lang)
+                + " stickers=" + store.deck().stickers.size() + " newStickersLeft=" + store.deck().stickersLeft(Stickers.more(lang))
+                + " riddles=" + (store.deck().unlockedDay > 0 ? store.deck().riddles.size() + "/" + RiddleBank.get(lang).size() : "locked")
                 + " alarmVol=" + am.getStreamVolume(AudioManager.STREAM_ALARM) + "/" + am.getStreamMaxVolume(AudioManager.STREAM_ALARM)
                 + " screenOn=" + pm.isInteractive()
                 + " ignoringBatteryOpt=" + pm.isIgnoringBatteryOptimizations(context.getPackageName())

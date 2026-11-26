@@ -1,4 +1,260 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Every text on screen, in English (the default). Other languages have the same names in
+  values-<code>/strings.xml (Dutch: values-nl); StringsTest checks that each one has every string,
+  with the same %1$d / %2$s placeholders. See README "Languages".
+-->
 <resources>
+    <!-- The folder under assets/ with this language's riddles and stickers. -->
+    <string name="lang">en</string>
     <string name="app_name">Times Tables</string>
+
+    <!-- ============================================================ the kiosk -->
+    <string name="slide_open">Slide to open</string>
+    <string name="slide_start">Slide to start</string>
+    <string name="sleep_until">Zzz… see you at %s</string>
+    <string name="sleep">Zzz…</string>
+    <string name="book_button">📒 Book</string>
+    <string name="play">▶ Play</string>
+    <string name="bonus_round">⭐ Bonus round</string>
+    <string name="carry_on">↩ Carry on</string>
+    <string name="maintenance_until">Maintenance mode until %s</string>
+    <plurals name="streak_chip">
+        <item quantity="one">🔥 %d day</item>
+        <item quantity="other">🔥 %d days</item>
+    </plurals>
+    <!-- Stickers collected out of the first set, e.g. "3 of 9" -->
+    <string name="count_of">%1$d of %2$d</string>
+
+    <!-- The call: two short lines, as big as they fit. -->
+    <string name="calling">Times\ntables!</string>
+    <string name="riddle_waiting">🧩 A new riddle is waiting!</string>
+    <string name="riddle_answer_waiting">🧩 Your riddle answer is waiting!</string>
+
+    <string name="tricky">💪 A tricky one: you can do it!</string>
+    <!-- After a wrong answer: what she typed, then the right answer. -->
+    <string name="wrong">Not %1$s — let\'s remember %2$d!</string>
+    <!-- After a wrong answer in the 9 times table; the trick (9 × 6 = 60 − 6 = 54) follows in bold. -->
+    <string name="wrong_nines">Not %s — here\'s a 9s trick:</string>
+
+    <string name="done_all">All done for now!</string>
+    <string name="done_perfect">Perfect!</string>
+    <string name="done_great">Amazing!</string>
+    <string name="done_well">Well done!</string>
+    <string name="done_bonus_great">Amazing bonus!</string>
+    <string name="done_bonus">Bonus done!</string>
+    <string name="new_sticker">New sticker!</string>
+    <string name="new_sticker_count">New sticker! %1$d of %2$d</string>
+    <!-- Emoji, then the badge's name -->
+    <string name="new_badge">New badge: %1$s %2$s</string>
+    <plurals name="streak_line">
+        <item quantity="one">🔥 %d day in a row!</item>
+        <item quantity="other">🔥 %d days in a row!</item>
+    </plurals>
+    <string name="bye">Bye bye 👋</string>
+    <string name="next">Next ➜</string>
+
+    <!-- Riddles: unlocking them, and the daily card -->
+    <string name="story_all_stickers">All %d stickers!</string>
+    <string name="story_whole_set">You collected the whole set!</string>
+    <string name="story_unlocked">You unlocked…</string>
+    <string name="story_riddles_word">Riddles</string>
+    <string name="story_riddles_sub">A brand-new kind of card, just for you.</string>
+    <string name="story_how_title">How riddles work</string>
+    <string name="story_how_body">Every day, your first play brings a new riddle card.\n\nThink about it all day long…\n\nThe next day, you turn the card over to find the answer!</string>
+    <string name="story_and">And…</string>
+    <string name="story_more_stickers_word">More stickers</string>
+    <string name="story_more_stickers_sub">You unlocked more stickers too. New ones will turn up as you play!</string>
+    <string name="story_book_title">Your book</string>
+    <string name="story_book_word">My book</string>
+    <string name="story_book_sub">Your stickers, badges, riddles and a map of your times tables. On the sleeping screen, slide to open, then tap 📒 Book.</string>
+    <string name="riddle_yesterday">Yesterday\'s riddle</string>
+    <string name="riddle_last">Your last riddle</string>
+    <string name="riddle_first">Your first riddle</string>
+    <string name="riddle_today">Today\'s riddle</string>
+    <string name="hint_turn_card">Tap the card to turn it over</string>
+    <string name="hint_did_you_get_it">Did you get it?</string>
+    <string name="hint_open_seal">Tap the seal to open it</string>
+    <string name="hint_think">Think about it… the answer comes tomorrow!</string>
+
+    <!-- The riddle card -->
+    <string name="card_number">"Riddle No. "</string>
+    <string name="card_answer_tomorrow">answer tomorrow</string>
+    <string name="card_answer_title">The answer</string>
+    <string name="card_did_you_know">Did you know?</string>
+    <string name="card_tomorrow">🔒 Tomorrow!</string>
+    <string name="card_open_in_book">Open it in your 📒 book</string>
+
+    <!-- Parent PIN, from the hidden corner -->
+    <string name="pin_try_later">Try again later</string>
+    <string name="pin_choose">Choose a parent PIN (4-8 digits)</string>
+    <string name="pin_title">Parent PIN</string>
+    <string name="pin_wrong">Wrong PIN</string>
+    <string name="pin_ok">OK</string>
+    <string name="pin_cancel">Cancel</string>
+    <string name="pin_invalid">PIN must be 4-8 digits</string>
+    <string name="pin_again">Type the same PIN again</string>
+    <string name="pin_mismatch">The PINs didn\'t match. Nothing changed.</string>
+
+    <!-- ============================================================ her book -->
+    <string name="book_title">📒 My book</string>
+    <string name="tab_stickers">Stickers</string>
+    <string name="tab_badges">🏅 Badges</string>
+    <string name="tab_map">🗺️ Map</string>
+    <string name="tab_riddles">🧩 Riddles</string>
+    <string name="stickers_none">No stickers yet</string>
+    <string name="stickers_of">%1$d of %2$d stickers</string>
+    <plurals name="stickers_count">
+        <item quantity="one">%d sticker</item>
+        <item quantity="other">%d stickers</item>
+    </plurals>
+    <string name="stickers_collect">Collect them all!</string>
+    <string name="stickers_how">A great play earns a sticker.</string>
+    <string name="stickers_tap">Tap one to see it big.</string>
+    <string name="tap_to_close">Tap anywhere to close</string>
+    <string name="badges_of">%1$d of %2$d badges</string>
+    <string name="badges_first">Play to earn your first one!</string>
+    <!-- A date like "3 Nov" -->
+    <string name="badge_earned">Earned %s</string>
+    <string name="badges_still">Still to find</string>
+    <string name="badge_secret">Secret badge</string>
+    <string name="badge_secret_desc">Keep playing to find it!</string>
+    <string name="badges_tables">Times-table masters</string>
+    <!-- A times table, short: in the book's medal chips and the parent table ticks -->
+    <string name="table_short">%d×</string>
+    <string name="badges_tables_note">Master every fact in a table to win its medal.</string>
+    <string name="map_title">Times-table map</string>
+    <string name="map_not_met">Not met yet</string>
+    <string name="map_learning">Learning</string>
+    <string name="map_know">Know it</string>
+    <string name="map_mastered">Mastered</string>
+    <string name="map_note">Every fact you\'ve met shows its answer. Facts turn gold once you\'ve known them for 3 weeks.</string>
+    <string name="riddles_none">No riddles yet</string>
+    <string name="riddles_how">Your first play of the day brings a new riddle.</string>
+    <string name="riddles_of">Riddle %1$d of %2$d</string>
+    <string name="riddle_gone">This riddle has been taken out of the box.</string>
+    <string name="riddle_answer_tomorrow">🔒 The answer comes with your first play tomorrow.</string>
+    <string name="riddle_answer_today">🔒 The answer comes with your first play today.</string>
+    <string name="riddle_open_seal">Tap the seal to open it.</string>
+    <string name="riddle_turn">Tap the card to turn it over.</string>
+    <string name="time_to_play">🔔 Time to play!</string>
+
+    <!-- Shown under a sticker when stickers/phrases.txt has no line for it -->
+    <string-array name="sticker_phrases">
+        <item>Superstar!</item>
+        <item>You did it!</item>
+        <item>Amazing work!</item>
+    </string-array>
+
+    <!-- ============================================================ badges -->
+    <string name="badge_first_session">First steps</string>
+    <string name="badge_first_session_desc">Played for the first time</string>
+    <string name="badge_streak_3">On a roll</string>
+    <string name="badge_streak_3_desc">Practised 3 days in a row</string>
+    <string name="badge_streak_7">Week warrior</string>
+    <string name="badge_streak_7_desc">Practised 7 days in a row</string>
+    <string name="badge_streak_14">Unstoppable</string>
+    <string name="badge_streak_14_desc">Practised 14 days in a row</string>
+    <string name="badge_streak_30">Habit hero</string>
+    <string name="badge_streak_30_desc">Practised 30 days in a row</string>
+    <string name="badge_perfect_1">Bullseye</string>
+    <string name="badge_perfect_1_desc">Every card right first time in one play</string>
+    <string name="badge_perfect_10">Diamond</string>
+    <string name="badge_perfect_10_desc">10 perfect plays</string>
+    <string name="badge_early_bird">Early bird</string>
+    <string name="badge_early_bird_desc">Morning practice on 5 different days</string>
+    <string name="badge_full_house">Full house</string>
+    <string name="badge_full_house_desc">Answered every call in one day</string>
+    <string name="badge_speedy">Lightning</string>
+    <string name="badge_speedy_desc">10 quick right answers in a row</string>
+    <string name="badge_comeback">Comeback</string>
+    <string name="badge_comeback_desc">Beat a tricky card</string>
+    <string name="badge_answers_100">Century</string>
+    <string name="badge_answers_100_desc">100 answers</string>
+    <string name="badge_answers_500">Super 500</string>
+    <string name="badge_answers_500_desc">500 answers</string>
+    <string name="badge_answers_1000">Thousand club</string>
+    <string name="badge_answers_1000_desc">1000 answers</string>
+    <string name="badge_half_way">Half way</string>
+    <string name="badge_half_way_desc">Half of your cards mastered</string>
+    <string name="badge_champion">Times tables champion</string>
+    <string name="badge_champion_desc">Every card mastered</string>
+    <string name="badge_table">%d× master</string>
+    <string name="badge_table_desc">Mastered the %d times table</string>
+
+    <!-- ============================================================ parent mode -->
+    <string name="parent_title">Parent settings</string>
+    <string name="parent_progress">Progress</string>
+    <string name="stats_cards">%d cards in the selected tables</string>
+    <string name="stats_levels">%1$d mastered (interval ≥ 3 weeks), %2$d learning, %3$d not seen yet</string>
+    <string name="stats_due">%1$d due now · %2$d tricky · new today: %3$d/%4$d</string>
+    <string name="stats_answers">%1$d answers, %2$d%% Good/Easy</string>
+    <string name="stats_streak">Streak: %1$d day(s) · sessions so far: %2$d</string>
+    <string name="stats_stickers">Stickers collected: %1$d · new ones left: %2$d</string>
+    <string name="stats_riddles">Riddles: %1$d of %2$d dealt</string>
+    <string name="stats_riddles_locked">Riddles: not unlocked yet</string>
+    <string name="stats_next_wake">Next wake-up: %s</string>
+    <string name="stats_none">none</string>
+    <string name="cards_no_forgotten">No forgotten cards yet.</string>
+    <string name="cards_trickiest">Trickiest: %s</string>
+    <string name="cards_slowest">Slowest: %s</string>
+    <!-- Seconds, e.g. "4.2s" -->
+    <string name="seconds">%.1fs</string>
+    <string name="parent_badges">Badges (%d)</string>
+    <string name="badges_none">None yet.</string>
+    <string name="parent_tables">Tables</string>
+    <string name="table_keep_one">Keep at least one table</string>
+    <string name="table_stop_title">Stop practising the %d× table?</string>
+    <string name="table_stop_message">Facts only in this table, like %1$d × %1$d, won\'t come up any more. Progress on them is kept.</string>
+    <string name="table_stop">Stop it</string>
+    <string name="table_keep">Keep it</string>
+    <string name="multiply_up_to">Multiply up to</string>
+    <string name="parent_wake_times">Wake-up times</string>
+    <string name="school_weeks">School weeks</string>
+    <string name="holiday_weeks">Holiday weeks</string>
+    <string name="plan_in_use">In use now.</string>
+    <string name="plan_not_in_use">Not in use.</string>
+    <string name="plan_use_now">Use from now</string>
+    <string name="same_as">same as %s</string>
+    <string name="copy_day">Copy %s</string>
+    <string name="time_title">%1$s %2$s</string>
+    <string name="time_title_quiet">%1$s %2$s (in quiet hours: no call)</string>
+    <string name="time_change">Change time…</string>
+    <string name="time_remove">Remove</string>
+    <string name="time_as_on">"%1$s  (as on %2$s)"</string>
+    <string name="time_other">Another time…</string>
+    <string name="time_add_title">Add a call on %s</string>
+    <string name="quiet_hours">Quiet hours</string>
+    <string name="quiet_hours_note">No calls and no playing.</string>
+    <string name="quiet_from">From %s</string>
+    <string name="quiet_to">To %s</string>
+    <string name="parent_sessions">Sessions</string>
+    <string name="cards_per_session">Cards per session</string>
+    <string name="new_per_day">New cards per day</string>
+    <string name="beeps_if_no_answer">Beeps if no answer</string>
+    <string name="parent_sound_screen">Sound and screen</string>
+    <string name="beep_volume">Beep volume</string>
+    <string name="test_beep">Test beep</string>
+    <string name="brightness">Brightness</string>
+    <string name="parent_language">Language</string>
+    <string name="parent_tools">Tools</string>
+    <string name="test_wake">Test wake-up in 1 minute</string>
+    <string name="test_wake_toast">Turn the screen off and wait a minute</string>
+    <string name="change_pin">Change PIN</string>
+    <string name="pin_new">New PIN (4-8 digits)</string>
+    <string name="pin_changed">PIN changed</string>
+    <string name="reset_button">Reset all progress…</string>
+    <string name="reset_title">Reset all progress?</string>
+    <string name="reset_message">Every card goes back to new. This cannot be undone.</string>
+    <string name="reset">Reset</string>
+    <string name="cancel">Cancel</string>
+    <string name="resume_kiosk">Resume kiosk now</string>
+    <string name="exit_kiosk">Exit kiosk for 30 min (maintenance)</string>
+    <string name="settings_unavailable">Settings unavailable: %s</string>
+    <string name="done">Done</string>
+
+    <!-- The notification while the kiosk is paused for maintenance -->
+    <string name="maintenance_channel">Maintenance</string>
+    <string name="maintenance_title">Kiosk paused for maintenance</string>
+    <string name="maintenance_text">Tap to return to Times Tables (automatic at %s)</string>
 </resources>

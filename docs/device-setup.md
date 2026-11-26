@@ -34,8 +34,9 @@ Go through Android's welcome screens with as little as possible:
   Accounts. If it won't go away, a factory reset is the only way; that wipes the player.
 - Skip the screen lock. The kiosk turns the lock screen off anyway.
 
-The time zone doesn't matter; provisioning sets Europe/London (change `--es tz` in
-`scripts/provision.sh` for another zone).
+The time zone and language set here don't matter much: provisioning sets Europe/London (or the zone
+given with `--tz`), and the app's language can be set later (see [A player in Dutch](#a-player-in-dutch)).
+Choosing Nederlands here makes the app Dutch by itself.
 
 ## 3. Connect it to the Mac with a data cable
 
@@ -106,10 +107,10 @@ experimenting it has an extra escape hatch: its device owner can be removed with
 `adb shell dpm remove-active-admin app.timestables/.AdminReceiver`. Either variant installs over
 the other, keeping progress.
 
-Optional: put personal sticker pictures in `family-assets/stickers/` (the first set) and
-`family-assets/stickers/more/` (extras that come after the unlock), and your own riddles in
-`family-assets/riddles-family.txt`, before building (see [Stickers](../README.md#stickers) and
-[Riddles](../README.md#riddles)).
+Optional: put personal sticker pictures in `family-assets/en/stickers/` (the first set) and
+`family-assets/en/stickers/more/` (extras that come after the unlock), and your own riddles in
+`family-assets/en/riddles-family.txt`, before building; `nl` instead of `en` for a Dutch player (see
+[Stickers](../README.md#stickers) and [Riddles](../README.md#riddles)).
 
 ## 6. Install it
 
@@ -136,7 +137,7 @@ It shows the accounts and users on the player and **asks before** making the app
   full screen
 - turns Do Not Disturb off, so the chime is never silenced
 - via the app: lock task, the app as permanent home screen, no lock screen, no status bar,
-  30-second screen timeout, fixed brightness, system updates postponed, Europe/London, and 41 other
+  30-second screen timeout, fixed brightness, system updates postponed, the time zone, and 41 other
   apps hidden (Chrome, Play Store, camera, the factory-test app and so on)
 - sets the clock again and prints the app's status
 
@@ -209,8 +210,29 @@ lifts the block for an update and puts it back afterwards.
   zone rules are on the device.
 - **Progress and answer history:** `scripts/logs.sh` saves `reviews.jsonl`, one line per answer.
 - **Stickers running out:** after the unlock a new extra sticker turns up at most every 3 days.
-  `scripts/logs.sh` warns when fewer than 4 are left; add pictures to `family-assets/stickers/more/`
+  `scripts/logs.sh` warns when fewer than 4 are left; add pictures to `family-assets/<lang>/stickers/more/`
   and update the app.
+
+## A player in Dutch
+
+Everything the child and the parents see can be in Dutch (riddles and badges included). Set it up as
+above, with these differences:
+
+- `scripts/provision.sh --tz Europe/Amsterdam` (summer and winter time then follow Dutch rules).
+- The language follows the player's own: choose **Nederlands** in Android's welcome screens, or
+  set it for the app, together with the Dutch tables (1–10, up to 10 × 10) if the player started
+  in English:
+
+  ```sh
+  scripts/settings.sh '{"language":"nl","tables":[2,3,4,5,6,7,8,9,10],"maxFactor":10}'
+  ```
+
+  Parent mode has the same switch (Taal: English / Nederlands).
+- Wake-up times: the defaults are an English school week. Set the family's own in parent mode
+  (Wekmomenten), for school weeks and holiday weeks.
+- Stickers: Dutch ones go in `family-assets/nl/stickers/` with their lines in
+  `family-assets/nl/stickers/phrases.txt`. Until there are some, celebrations use emoji and riddles
+  unlock after 7 days of practice.
 
 ## Undoing it
 

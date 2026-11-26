@@ -46,20 +46,25 @@ public class RiddleTest {
         assertEquals("12a34b5c", order.toString());
     }
 
+    /** Every language's bank (assets/<lang>/riddles.txt): each Q: becomes a riddle, with an answer and its own key. */
     @Test
-    public void theShippedBankParsesCompletelyWithUniqueKeys() throws Exception {
-        String text = new String(java.nio.file.Files.readAllBytes(
-                java.nio.file.Paths.get("src/main/assets/riddles.txt")), java.nio.charset.StandardCharsets.UTF_8);
-        List<Riddle> bank = Riddle.parse(text);
-        int questions = 0;
-        for (String line : text.split("\n")) if (line.startsWith("Q:")) questions++;
-        assertEquals(questions, bank.size());
-        java.util.Set<String> keys = new java.util.HashSet<>();
-        for (Riddle r : bank) {
-            org.junit.Assert.assertTrue(r.question, keys.add(r.key()));
-            org.junit.Assert.assertFalse(r.question, r.answer.isEmpty());
+    public void theShippedBanksParseCompletelyWithUniqueKeys() throws Exception {
+        java.io.File[] dirs = new java.io.File("src/main/assets").listFiles(d -> new java.io.File(d, "riddles.txt").isFile());
+        org.junit.Assert.assertTrue(dirs != null && dirs.length >= 2);
+        for (java.io.File dir : dirs) {
+            String text = new String(java.nio.file.Files.readAllBytes(new java.io.File(dir, "riddles.txt").toPath()),
+                    java.nio.charset.StandardCharsets.UTF_8);
+            List<Riddle> bank = Riddle.parse(text);
+            int questions = 0;
+            for (String line : text.split("\n")) if (line.startsWith("Q:")) questions++;
+            assertEquals(dir.getName(), questions, bank.size());
+            java.util.Set<String> keys = new java.util.HashSet<>();
+            for (Riddle r : bank) {
+                org.junit.Assert.assertTrue(dir.getName() + ": " + r.question, keys.add(r.key()));
+                org.junit.Assert.assertFalse(dir.getName() + ": " + r.question, r.answer.isEmpty());
+            }
+            org.junit.Assert.assertTrue(dir.getName(), bank.size() >= 100);
         }
-        org.junit.Assert.assertTrue(bank.size() >= 100);
     }
 
     private static Riddle r(String q) {

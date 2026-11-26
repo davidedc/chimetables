@@ -140,6 +140,7 @@ public final class Json {
                     .put("version", VERSION)
                     .put("tables", new JSONArray(s.tables))
                     .put("maxFactor", s.maxFactor)
+                    .put("language", s.language)
                     .put("week", s.week)
                     .put(Settings.SCHOOL, planToJson(s.school))
                     .put(Settings.HOLIDAY, planToJson(s.holiday))
@@ -170,6 +171,7 @@ public final class Json {
             for (int i = 0; i < tables.length(); i++) s.tables.add(tables.getInt(i));
         }
         s.maxFactor = o.optInt("maxFactor", s.maxFactor);
+        s.language = o.optString("language", s.language);
         if (o.has("week")) {
             String week = o.getString("week");
             if (!Settings.SCHOOL.equals(week) && !Settings.HOLIDAY.equals(week)) {

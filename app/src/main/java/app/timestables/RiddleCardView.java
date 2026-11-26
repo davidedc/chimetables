@@ -58,6 +58,11 @@ final class RiddleCardView extends FrameLayout {
     private final TextView sealHint;
     private boolean sealed;
     private boolean answerAvailable;
+    /** What {@link #bind} was last given, for {@link #rebind}. */
+    private Riddle boundRiddle;
+    private int boundNumber;
+    private boolean boundAnswerAvailable;
+    private boolean boundSealed;
     private boolean showingBack;
     private boolean busy;
     private long tapsFrom;
@@ -79,7 +84,7 @@ final class RiddleCardView extends FrameLayout {
         question.setTextColor(Ui.MYSTERY_INK);
         question.setGravity(Gravity.CENTER);
         question.setLineSpacing(0, 1.12f);
-        question.setAutoSizeTextTypeUniformWithConfiguration(compact ? 12 : 16, compact ? 21 : 30, 1, TypedValue.COMPLEX_UNIT_SP);
+        Ui.autoSize(question, compact ? 12 : 16, compact ? 21 : 30, 1);
         LinearLayout.LayoutParams qp = new LinearLayout.LayoutParams(-1, 0, 1f);
         qp.topMargin = Ui.dp(c, compact ? 4 : 10);
         qp.bottomMargin = Ui.dp(c, compact ? 0 : 8);
@@ -94,7 +99,7 @@ final class RiddleCardView extends FrameLayout {
         int sealSize = Ui.dp(c, compact ? 86 : 132);
         front.addView(seal, new LayoutParams(sealSize, sealSize, Gravity.CENTER));
         sealHint = Ui.text(c, 15, Ui.MYSTERY_GOLD, false);
-        sealHint.setText("Open it in your 📒 book");
+        sealHint.setText(R.string.card_open_in_book);
         sealHint.setVisibility(GONE);
         LayoutParams hp = new LayoutParams(-1, -2, Gravity.BOTTOM);
         hp.bottomMargin = Ui.dp(c, 14);
@@ -103,24 +108,24 @@ final class RiddleCardView extends FrameLayout {
 
         back = new FrameLayout(c);
         LinearLayout b = column(c, 24, 22, 16);
-        b.addView(fancy(c, 18, Ui.PARCHMENT_EDGE, "The answer", 1f), new LinearLayout.LayoutParams(-1, -2));
+        b.addView(fancy(c, 18, Ui.PARCHMENT_EDGE, c.getString(R.string.card_answer_title), 1f), new LinearLayout.LayoutParams(-1, -2));
         b.addView(fancy(c, 14, Ui.PARCHMENT_EDGE, "❦", 0.8f), new LinearLayout.LayoutParams(-1, -2));
         answer = new TextView(c);
         answer.setTypeface(serifBold);
         answer.setTextColor(Ui.PARCHMENT_INK);
         answer.setGravity(Gravity.CENTER);
-        answer.setAutoSizeTextTypeUniformWithConfiguration(20, 46, 1, TypedValue.COMPLEX_UNIT_SP);
+        Ui.autoSize(answer, 20, 46, 1);
         b.addView(answer, new LinearLayout.LayoutParams(-1, 0, 1.2f));
         factLabel = Ui.text(c, 15, Ui.PARCHMENT_EDGE, false);
         factLabel.setTypeface(Typeface.create(Typeface.SERIF, Typeface.BOLD_ITALIC));
-        factLabel.setText("Did you know?");
+        factLabel.setText(R.string.card_did_you_know);
         b.addView(factLabel, new LinearLayout.LayoutParams(-1, -2));
         fact = new TextView(c);
         fact.setTypeface(Typeface.SERIF);
         fact.setTextColor(Ui.PARCHMENT_INK);
         fact.setGravity(Gravity.CENTER);
         fact.setLineSpacing(0, 1.08f);
-        fact.setAutoSizeTextTypeUniformWithConfiguration(12, 17, 1, TypedValue.COMPLEX_UNIT_SP);
+        Ui.autoSize(fact, 12, 17, 1);
         b.addView(fact, new LinearLayout.LayoutParams(-1, 0, 1f));
         backFooter = fancy(c, 12, Ui.PARCHMENT_EDGE);
         backFooter.setAlpha(0.8f);
@@ -131,7 +136,7 @@ final class RiddleCardView extends FrameLayout {
         addView(back, new LayoutParams(-1, -1));
 
         lockedNote = Ui.text(c, 18, Ui.PARCHMENT_INK, true);
-        lockedNote.setText("🔒 Tomorrow!");
+        lockedNote.setText(R.string.card_tomorrow);
         GradientDrawable pill = new GradientDrawable();
         pill.setColor(Ui.MYSTERY_GOLD);
         pill.setCornerRadius(Ui.dp(c, 22));
@@ -171,22 +176,26 @@ final class RiddleCardView extends FrameLayout {
      * says "tomorrow"). {@code sealed}: the question is hidden under a wax seal until tapped.
      */
     void bind(Riddle r, int number, boolean answerAvailable, boolean sealed) {
+        boundRiddle = r;
+        boundNumber = number;
+        boundAnswerAvailable = answerAvailable;
+        boundSealed = sealed;
         this.answerAvailable = answerAvailable;
         this.sealed = sealed;
         showingBack = false;
         busy = false;
         setRotationY(0);
-        frontTitle.setText(numbered(getContext(), "Riddle No. ", number));
+        frontTitle.setText(numbered(getContext(), getContext().getString(R.string.card_number), number));
         question.setText(keepSumsTogether(r.question));
         StringBuilder level = new StringBuilder();
         for (int i = 0; i < r.level; i++) level.append("🔍");
-        frontFooter.setText(answerAvailable ? level : level + "   ·   answer tomorrow");
+        frontFooter.setText(answerAvailable ? level : level + "   ·   " + getContext().getString(R.string.card_answer_tomorrow));
         answer.setText(keepSumsTogether(r.answer));
         boolean hasFact = !r.fact.isEmpty();
         factLabel.setVisibility(hasFact ? VISIBLE : GONE);
         fact.setVisibility(hasFact ? VISIBLE : GONE);
         fact.setText(keepSumsTogether(r.fact));
-        backFooter.setText(numbered(getContext(), "Riddle No. ", number));
+        backFooter.setText(numbered(getContext(), getContext().getString(R.string.card_number), number));
         front.setVisibility(VISIBLE);
         back.setVisibility(GONE);
         seal.reset();
@@ -209,9 +218,30 @@ final class RiddleCardView extends FrameLayout {
         return sb;
     }
 
-    /** Non-breaking spaces around + × = − → so "4 + 7" never wraps onto two lines. */
+    /**
+     * Non-breaking spaces around + × = − → so "4 + 7" never wraps onto two lines, and a break point
+     * (zero-width space) after the hyphens inside a word: Android won't break "noughts-and-crosses"
+     * there by itself, and splits it anywhere instead.
+     */
     static String keepSumsTogether(String text) {
-        return text.replaceAll(" ([+×=−→]) ", "\u00A0$1\u00A0");
+        return text.replaceAll(" ([+×=−→]) ", "\u00A0$1\u00A0").replaceAll("(?<=\\p{L})-(?=\\p{L})", "-\u200B");
+    }
+
+    /** Binds the last card {@link #bind} was given again, e.g. after the layout audit tried others on it. */
+    void rebind() {
+        if (boundRiddle != null) bind(boundRiddle, boundNumber, boundAnswerAvailable, boundSealed);
+    }
+
+    boolean isCompact() {
+        return compact;
+    }
+
+    /** Shows the front or the back at once, without the flip (for the layout audit). */
+    void showSide(boolean showBack) {
+        front.setVisibility(showBack ? GONE : VISIBLE);
+        back.setVisibility(showBack ? VISIBLE : GONE);
+        seal.setVisibility(GONE);
+        question.setAlpha(1f);
     }
 
     void setListener(Listener l) {

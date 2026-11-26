@@ -3,7 +3,8 @@
 A single-purpose, Tamagotchi-style times-tables flashcard device built from a MECHEN X55
 "MP3 player" (MediaTek MT6750, Android 10, 480×800). The player sleeps, wakes itself at set
 times, chimes, and runs a short spaced-repetition session (default 5 cards), then switches the
-screen off and schedules the next wake-up. It is locked to this one app.
+screen off and schedules the next wake-up. It is locked to this one app. It speaks English or
+Dutch (see [Languages](#languages)).
 
 Plain Android Views, Java, no AndroidX, no Play Services, no network, no ads.
 
@@ -53,6 +54,9 @@ Plain Android Views, Java, no AndroidX, no Play Services, no network, no ads.
   has already met, drawn at random from the least established ones. It is practice only: the
   schedule, streak, badges and stickers are untouched (confetti for a great round, nothing to
   collect), and `reviews.jsonl` marks those answers `"bonus":true`.
+- **Battery:** the sleeping screen shows the level in its top-right corner, faint, like a phone's
+  status bar (which the kiosk hides). At 20% or less, unplugged, it turns coral; a bolt shows while
+  it charges.
 - **Quiet hours** (those of the plan in use) also block playing by hand: no slider at all, just "Zzz…".
 - **Text size:** the app ignores Android's text size setting, so the player looks exactly like the
   emulator. The X55 came set to "Largest" (1.3×), which wrapped the book's tabs and pushed buttons
@@ -136,6 +140,7 @@ Tap the **top-left corner 7 times within 5 seconds**, then enter the PIN on the 
   own quiet hours; a time inside them is shown struck through and doesn't ring.
 - cards per session, new cards per day, beeps if no answer
 - beep volume (with test beep) and brightness
+- language: English or Nederlands (switches straight away, parent mode included)
 - test wake-up in 1 minute, change PIN, reset all progress
 - **Exit kiosk for 30 min (maintenance)**: leaves lock task and opens Settings. Because the
   navigation bar is off-screen, the way back is the **"Kiosk paused" notification** in the shade
@@ -152,12 +157,14 @@ scripts/settings.sh '{"school":{"tue":["07:45","16:00","20:30"],"quietStart":"21
 scripts/settings.sh '{"tables":[2,3,4,5,10],"maxFactor":10}'
 scripts/settings.sh '{"sessionSize":6,"newPerDay":4}'
 scripts/settings.sh '{"volumePercent":60,"beepRepeats":3,"brightness":90}'
+scripts/settings.sh '{"language":"nl"}'                          # Dutch ("" = the player's own language)
 ```
 
 Only the fields given change (in a plan, only the days given); the next wake-up is rescheduled
 immediately. The plans are `"school"` and `"holiday"`, with days `"mon"` to `"sun"`. Cards are every `a × b`
 where a or b is a selected table and both are in 2..maxFactor (plus the selected tables
-themselves); `7×8` and `8×7` are separate cards. Defaults (2–12, up to 12×12 = 121 cards) live in
+themselves); `7×8` and `8×7` are separate cards. Defaults (2–12, up to 12×12 = 121 cards; on a player
+set to Dutch, 2–10 up to 10×10 = 81 cards, as Dutch schools teach "de tafels t/m 10") live in
 `app/src/main/java/app/timestables/core/Settings.java`.
 
 ## Updating the app
@@ -176,7 +183,7 @@ same key, and a device-owner app can't simply be uninstalled and reinstalled.
 |---|---|
 | `build.sh [debug\|release]` | unit tests + APK. Debug builds are `testOnly` (removable device owner) |
 | `install.sh [debug\|release] [--force]` | install/update in place, handles hardened devices, syncs the clock; refuses while she's using the player (a call, a play, her book) unless `--force` |
-| `provision.sh [--keep-radios]` | device owner (asks), Doze whitelist, DuraSpeed + vendor auto shutdown off, Wi-Fi/BT off, nav bar off-screen, DND off, kiosk policies, Europe/London, hides 41 apps, clock |
+| `provision.sh [--keep-radios] [--tz Europe/Amsterdam]` | device owner (asks), Doze whitelist, DuraSpeed + vendor auto shutdown off, Wi-Fi/BT off, nav bar off-screen, DND off, kiosk policies, time zone (Europe/London unless `--tz`), hides 41 apps, clock |
 | `set-pin.sh` | set or reset the parent PIN (hidden input, stored only as a salted PBKDF2 hash) |
 | `settings.sh [json]` | show or change settings |
 | `sandbox.sh on [progress.json] \| off` | check any screen on the player without touching her progress: a throwaway copy (her progress, or a test file) with her settings and a parent PIN of its own; ends when the screen goes off, after 20 minutes or when a real call is due |
@@ -236,14 +243,16 @@ A streak counts days with at least one finished session; it isn't broken until a
 ## Stickers
 
 Celebration screens can show a sticker with a line under it. Stickers are personal pictures, so they
-live in **`family-assets/stickers/`, which is git-ignored** and only bundled into your local build:
+live in **`family-assets/`, which is git-ignored** and only bundled into your local build, with one
+set per language (the lines under them are in that language): `family-assets/en/stickers/`,
+`family-assets/nl/stickers/`.
 
-- the **first set** goes straight in `family-assets/stickers/` (we use 9). She collects these with a
-  count ("New sticker! 4 of 9"), and completing the set unlocks riddles
-- the **extra stickers** go in `family-assets/stickers/more/`. They join after the unlock with no
+- the **first set** goes straight in `family-assets/<lang>/stickers/` (we use 9). She collects these
+  with a count ("New sticker! 4 of 9"), and completing the set unlocks riddles
+- the **extra stickers** go in `family-assets/<lang>/stickers/more/`. They join after the unlock with no
   total shown, so the collection just keeps growing and finishing it isn't a goal in itself
 - PNG/JPG/WebP, about 300–360 px, transparent background with a white sticker border looks best
-- `family-assets/stickers/phrases.txt` maps each file to its line: `wow.png: Wow!! Amazing!`,
+- `family-assets/<lang>/stickers/phrases.txt` maps each file to its line: `wow.png: Wow!! Amazing!`,
   `more/cap.png: Hats off to you!`
 - rebuild and install: `scripts/build.sh release && scripts/install.sh release`
 
@@ -255,13 +264,39 @@ Back this folder up along with `keystore/`.
 
 ## Riddles
 
-`app/src/main/assets/riddles.txt` holds 100+ riddles in the order she gets them: classic riddles
+`app/src/main/assets/en/riddles.txt` holds 100+ riddles in the order she gets them: classic riddles
 and number riddles she can work out in her head, each with an answer and sometimes a "did you
-know?" for the back of the card. The format is in the file's header. Your own riddles (family
-jokes and so on) can go in the git-ignored `family-assets/riddles-family.txt`, same format; one is
-mixed in after every four. Progress remembers riddles by their question, so the list can be
+know?" for the back of the card. The format is in the file's header. `assets/nl/riddles.txt` is the
+Dutch bank: written in Dutch rather than translated, since most riddles are wordplay (Dutch ones
+such as "zeven" without its z being "even"), with the number riddles in euros and Dutch names. Your
+own riddles (family jokes and so on) can go in the git-ignored `family-assets/<lang>/riddles-family.txt`,
+same format; one is mixed in after every four. Progress remembers riddles by their question, so the list can be
 edited or reordered later without her getting one twice. When the list runs out it starts again
 from the riddle she had longest ago.
+
+## Languages
+
+Everything on screen is in English or Dutch: the child's screens, her book, the riddles, the
+badges, parent mode and the PIN pad. The language is the player's own (Android's language
+setting) unless parent mode or `scripts/settings.sh '{"language":"nl"}'` picks one.
+
+- **Texts** are Android string resources: `app/src/main/res/values/strings.xml` (English) and
+  `values-nl/strings.xml` (Dutch). Dates, day names and decimals follow the language ("do 26 nov.",
+  "2,5 s").
+- **Riddles and stickers** are written per language rather than translated: `assets/<lang>/riddles.txt`
+  and `family-assets/<lang>/stickers/` (see [Stickers](#stickers) and [Riddles](#riddles)). A language
+  with no stickers yet celebrates with emoji, and riddles unlock after 7 days of practice.
+- **Adding a language:** a `values-xx/strings.xml` with every string of the English one,
+  `assets/xx/riddles.txt`, and `xx` in `Lang.SUPPORTED`. `LanguagesTest` fails until every string,
+  badge and riddle bank is there with the same placeholders.
+- **Fitting the screen:** longer words mustn't break a layout, so the app checks itself. Texts that
+  shrink to fit never grow so big that a word has to be split, and the slider's label shrinks to
+  its track. `adb shell am broadcast -n app.timestables/.CommandReceiver -a app.timestables.cmd.AUDIT`
+  reports any text on screen that is clipped, cut short, split mid-word or running off the edge;
+  `AUDIT_RIDDLES` lays every riddle of the bank out on the riddle cards showing (front and back),
+  and `AUDIT_PHRASES`, on a done screen with a sticker, tries every sticker line and badge line.
+  `tools/screen-tour/` drives the emulator through every screen in a language, screenshotting and
+  auditing each one: run it after changing texts, and on new stickers' phrases.
 
 ## Recovery and unlocking
 
@@ -326,9 +361,14 @@ app/src/main/java/app/timestables/
   Alarms, WakeReceiver, SystemEventsReceiver   wake-ups and rescheduling
   Kiosk, Maintenance, AdminReceiver            device-owner policy
   CommandReceiver  adb commands for scripts/   Stickers, Chime, ConfettiView, SlideToStart, PinPad, Ui
+  Lang, BadgeText, LayoutAudit                 languages, badge names, the text-fit check
+  BatteryView                                  the battery corner of the sleeping screen
+app/src/main/res/values*/strings.xml           every text, per language
+app/src/main/assets/<lang>/riddles.txt         the riddles, per language
 devopts/           helper APK to open Developer options
-family-assets/     (git-ignored) personal stickers (and optional riddles) bundled into local builds
+family-assets/     (git-ignored) personal stickers (and optional riddles), per language, bundled into local builds
 scripts/           build/install/provision/harden/unharden/logs/...
+tools/screen-tour/ emulator tour of every screen with the text-fit audit
 ```
 
 ## Licence

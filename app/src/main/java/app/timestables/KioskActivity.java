@@ -106,7 +106,15 @@ public class KioskActivity extends Activity {
     private final BroadcastReceiver screenOffReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            if (Store.inSandbox()) setSandbox(false, null, "screen off");
+            if (Store.inSandbox() && !sandboxKeep) setSandbox(false, null, "screen off");
+        }
+    };
+    /** A sandbox started with "keep" (screen tours on the emulator) carries on when the screen goes off. */
+    private boolean sandboxKeep;
+    private final BroadcastReceiver batteryReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            battery.update(intent);
         }
     };
     private final Random random = new Random();
@@ -159,6 +167,7 @@ public class KioskActivity extends Activity {
     private SlideToStart slider;
     private LinearLayout keypad;
     private ConfettiView confetti;
+    private BatteryView battery;
 
     private final Runnable beepTask = this::beep;
     private final Runnable giveUpTask = this::giveUp;
@@ -179,7 +188,7 @@ public class KioskActivity extends Activity {
 
     @Override
     protected void attachBaseContext(Context base) {
-        super.attachBaseContext(Ui.fixedTextSize(base));
+        super.attachBaseContext(Ui.fixedTextSize(Lang.apply(base)));
     }
 
     @Override
@@ -195,7 +204,8 @@ public class KioskActivity extends Activity {
     protected void onDestroy() {
         unregisterReceiver(screenOffReceiver);
         sandboxTimer.removeCallbacksAndMessages(null);
-        if (Store.inSandbox()) AppLog.log(this, Store.endSandbox(this) + " (kiosk closed)");
+        // A language switch rebuilds the screen: a sandbox carries on through that.
+        if (Store.inSandbox() && !isChangingConfigurations()) AppLog.log(this, Store.endSandbox(this) + " (kiosk closed)");
         super.onDestroy();
     }
 
@@ -212,6 +222,7 @@ public class KioskActivity extends Activity {
             Maintenance.end(this, false); // onResume then re-enters lock task
         } else if (intent != null && ACTION_SANDBOX.equals(intent.getAction())) {
             intent.setAction(null);
+            sandboxKeep = intent.getBooleanExtra("keep", false);
             setSandbox(intent.getBooleanExtra("on", false), intent.getStringExtra("progress"), "adb");
         } else if (intent != null && ACTION_WAKE.equals(intent.getAction())) {
             intent.setAction(null); // don't re-trigger on recreation
@@ -239,6 +250,12 @@ public class KioskActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (languageChanged()) {
+            AppLog.log(this, "language now " + Lang.code(Lang.apply(getApplicationContext())) + ": rebuilding the screen");
+            recreate();
+            return;
+        }
+        LayoutAudit.resumed(this);
         hideSystemBars();
         Store store = Store.get(this);
         long now = System.currentTimeMillis();
@@ -260,9 +277,22 @@ public class KioskActivity extends Activity {
         if (mode == Mode.SLEEPING) render();
     }
 
+    /** True when the language setting (parent mode, adb) has changed since this screen was built. */
+    private boolean languageChanged() {
+        return !Lang.code(this).equals(Lang.code(Lang.apply(getApplicationContext())));
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        // Sticky: the current level arrives straight away, then every change while the screen is on.
+        battery.update(registerReceiver(batteryReceiver, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)));
+    }
+
     @Override
     protected void onStop() {
         super.onStop();
+        unregisterReceiver(batteryReceiver);
         choosing = false; // the screen comes back on with the slider, never the buttons
         handler.removeCallbacks(endChoiceTask);
         if (isChangingConfigurations() || mode == Mode.SLEEPING) return;
@@ -454,7 +484,7 @@ public class KioskActivity extends Activity {
     private void finishSession() {
         boolean celebrate = false;
         doneEmoji = "🌟";
-        doneTitle = "All done for now!";
+        doneTitle = getString(R.string.done_all);
         doneDetail = "";
         doneSticker = null;
         story = null;
@@ -465,7 +495,7 @@ public class KioskActivity extends Activity {
             // Practice only: no streak, badges or stickers, but confetti for a great round.
             celebrate = session.firstTryCorrect() * 100 >= session.planned() * CELEBRATE_PERCENT;
             doneEmoji = celebrate ? "🎉" : "⭐";
-            doneTitle = celebrate ? "Amazing bonus!" : "Bonus done!";
+            doneTitle = getString(celebrate ? R.string.done_bonus_great : R.string.done_bonus);
             AppLog.log(this, "bonus round done: " + session.firstTryCorrect() + "/" + session.planned()
                     + " right first time");
         } else if (session != null && !session.isEmpty()) {
@@ -474,7 +504,7 @@ public class KioskActivity extends Activity {
             boolean great = session.firstTryCorrect() * 100 >= session.planned() * CELEBRATE_PERCENT;
             celebrate = great || !earned.isEmpty();
             doneEmoji = session.perfect() ? "🎯" : great ? "🎉" : "🌟";
-            doneTitle = session.perfect() ? "Perfect!" : great ? "Amazing!" : "Well done!";
+            doneTitle = getString(session.perfect() ? R.string.done_perfect : great ? R.string.done_great : R.string.done_well);
             boolean newSticker = false;
             if (celebrate) {
                 doneSticker = Stickers.pick(this, deck, today, store.settings().newStickerEveryDays);
@@ -486,12 +516,14 @@ public class KioskActivity extends Activity {
             List<CharSequence> lines = new ArrayList<>();
             if (newSticker) {
                 // No total once the extra stickers are unlocked: the collection just keeps growing.
-                String count = deck.unlockedDay == 0 ? " " + deck.stickers.size() + " of " + Stickers.starter(this).size() : "";
-                lines.add(StickerIcon.before("New sticker!" + count, Ui.ORANGE, Ui.dp(this, 22)));
+                String line = deck.unlockedDay == 0
+                        ? getString(R.string.new_sticker_count, deck.stickers.size(), Stickers.starter(this).size())
+                        : getString(R.string.new_sticker);
+                lines.add(StickerIcon.before(line, Ui.ORANGE, Ui.dp(this, 22)));
             }
-            for (Badges.Badge b : earned) lines.add("New badge: " + b.emoji + ' ' + b.title);
+            for (Badges.Badge b : earned) lines.add(getString(R.string.new_badge, b.emoji, BadgeText.title(this, b)));
             int streak = deck.streak(today);
-            if (streak >= 2) lines.add("🔥 " + streak + " days in a row!");
+            if (streak >= 2) lines.add(getResources().getQuantityString(R.plurals.streak_line, streak, streak));
             android.text.SpannableStringBuilder detail = new android.text.SpannableStringBuilder();
             for (CharSequence line : lines) detail.append(detail.length() > 0 ? "\n" : "").append(line);
             doneDetail = detail;
@@ -545,7 +577,7 @@ public class KioskActivity extends Activity {
                 Riddle previous = Deck.findRiddle(bank, last.key);
                 if (previous != null) {
                     steps.add(answerStep(previous, deck.riddles.size(),
-                            today - last.day == 1 ? "Yesterday's riddle" : "Your last riddle"));
+                            getString(today - last.day == 1 ? R.string.riddle_yesterday : R.string.riddle_last)));
                 }
             }
             current = deck.dealRiddle(bank, today);
@@ -564,37 +596,36 @@ public class KioskActivity extends Activity {
         List<StoryView.Step> steps = new ArrayList<>();
         List<String> starter = Stickers.starter(this);
         if (!starter.isEmpty()) {
-            StoryView.Step all = new StoryView.Step("All " + starter.size() + " stickers!", stickerCollage(starter),
-                    "You collected the whole set!", "Next ➜");
+            StoryView.Step all = new StoryView.Step(getString(R.string.story_all_stickers, starter.size()),
+                    stickerCollage(starter), getString(R.string.story_whole_set), getString(R.string.next));
             all.onShow = () -> {
                 confetti.burst();
                 Chime.fanfare();
             };
             steps.add(all);
         }
-        StoryView.Step riddles = new StoryView.Step("You unlocked…", reveal("🧩", "Riddles"),
-                "A brand-new kind of card, just for you.", "Next ➜");
+        StoryView.Step riddles = new StoryView.Step(getString(R.string.story_unlocked),
+                reveal("🧩", getString(R.string.story_riddles_word)), getString(R.string.story_riddles_sub),
+                getString(R.string.next));
         riddles.onShow = Chime::shimmer;
         steps.add(riddles);
-        steps.add(new StoryView.Step("How riddles work", storyText("Every day, your first play brings a new "
-                + "riddle card.\n\nThink about it all day long…\n\nThe next day, you turn the card over to find "
-                + "the answer!"), "", "Next ➜"));
+        steps.add(new StoryView.Step(getString(R.string.story_how_title), storyText(getString(R.string.story_how_body)),
+                "", getString(R.string.next)));
         List<String> more = Stickers.more(this);
         if (!more.isEmpty()) {
-            steps.add(new StoryView.Step("And…", stickerReveal(),
-                    "You unlocked more stickers too. New ones will turn up as you play!", "Next ➜"));
+            steps.add(new StoryView.Step(getString(R.string.story_and), stickerReveal(),
+                    getString(R.string.story_more_stickers_sub), getString(R.string.next)));
         }
-        steps.add(new StoryView.Step("Your book", reveal("📒", "My book"),
-                "Your stickers, badges, riddles and a map of your times tables. On the sleeping screen, "
-                        + "slide to open, then tap 📒 Book.", "Next ➜"));
+        steps.add(new StoryView.Step(getString(R.string.story_book_title), reveal("📒", getString(R.string.story_book_word)),
+                getString(R.string.story_book_sub), getString(R.string.next)));
         return steps;
     }
 
     private StoryView.Step answerStep(Riddle r, int number, String title) {
         RiddleCardView card = new RiddleCardView(this, false);
         card.bind(r, number, true, false);
-        StoryView.Step step = new StoryView.Step(title, card, "Tap the card to turn it over", "Next ➜");
-        step.afterHint = "Did you get it?";
+        StoryView.Step step = new StoryView.Step(title, card, getString(R.string.hint_turn_card), getString(R.string.next));
+        step.afterHint = getString(R.string.hint_did_you_get_it);
         step.card = card;
         // Time to read the question again before it can be turned over.
         step.cardDelayMs = Math.min(4500, 1500 + 30L * r.question.length());
@@ -605,9 +636,9 @@ public class KioskActivity extends Activity {
     private StoryView.Step riddleStep(Riddle r, int number, boolean sealed, boolean endsExplainer) {
         RiddleCardView card = new RiddleCardView(this, false);
         card.bind(r, number, false, sealed);
-        StoryView.Step step = new StoryView.Step(number == 1 ? "Your first riddle" : "Today's riddle", card,
-                sealed ? "Tap the seal to open it" : "Think about it… the answer comes tomorrow!", "Bye bye 👋");
-        step.afterHint = "Think about it… the answer comes tomorrow!";
+        StoryView.Step step = new StoryView.Step(getString(number == 1 ? R.string.riddle_first : R.string.riddle_today), card,
+                getString(sealed ? R.string.hint_open_seal : R.string.hint_think), getString(R.string.bye));
+        step.afterHint = getString(R.string.hint_think);
         if (sealed) {
             step.card = card;
             step.afterCard = this::markRiddleOpened;
@@ -660,7 +691,7 @@ public class KioskActivity extends Activity {
         box.addView(icon, new LinearLayout.LayoutParams(Ui.dp(this, 132), Ui.dp(this, 132)));
         TextView w = Ui.text(this, 40, Ui.MYSTERY_GOLD, false);
         w.setTypeface(Ui.fancy(this));
-        w.setText("More stickers");
+        w.setText(R.string.story_more_stickers_word);
         w.setPadding(0, Ui.dp(this, 14), 0, 0);
         box.addView(w);
         icon.setScaleX(0.3f);
@@ -874,7 +905,7 @@ public class KioskActivity extends Activity {
         // sleeping, today's riddle card takes it once riddles are unlocked.
         hero = new FrameLayout(this);
         bigText = Ui.text(this, 96, Ui.INK, true);
-        bigText.setAutoSizeTextTypeUniformWithConfiguration(36, 110, 2, android.util.TypedValue.COMPLEX_UNIT_SP);
+        Ui.autoSize(bigText, 36, 110, 2);
         bigText.setMaxLines(2);
         hero.addView(bigText, new FrameLayout.LayoutParams(-1, -1));
         stickerView = new ImageView(this);
@@ -889,7 +920,7 @@ public class KioskActivity extends Activity {
         content.addView(hero, new LinearLayout.LayoutParams(-1, 0, 3f));
 
         subText = Ui.text(this, 64, Ui.INK, true);
-        subText.setAutoSizeTextTypeUniformWithConfiguration(22, 80, 2, android.util.TypedValue.COMPLEX_UNIT_SP);
+        Ui.autoSize(subText, 22, 80, 2);
         subText.setMaxLines(2);
         content.addView(subText, new LinearLayout.LayoutParams(-1, 0, 2f));
 
@@ -940,7 +971,7 @@ public class KioskActivity extends Activity {
         // on the right: where the slide ends, under a right-handed thumb.
         choice = new LinearLayout(this);
         choice.setVisibility(View.GONE);
-        Button bookButton = Ui.button(this, "📒 Book", Ui.BOOK_PURPLE, 23);
+        Button bookButton = Ui.button(this, getString(R.string.book_button), Ui.BOOK_PURPLE, 23);
         bookButton.setOnClickListener(v -> onChoice(false));
         LinearLayout.LayoutParams bbp = new LinearLayout.LayoutParams(0, -1, 1f);
         bbp.rightMargin = Ui.dp(this, 8);
@@ -952,6 +983,12 @@ public class KioskActivity extends Activity {
 
         keypad = buildKeypad();
         content.addView(keypad, new LinearLayout.LayoutParams(-1, -2));
+
+        // In the top padding, clear of the riddle card and of the parent corner on the left.
+        battery = new BatteryView(this);
+        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END);
+        bp.setMargins(0, Ui.dp(this, 3), Ui.dp(this, 10), 0);
+        root.addView(battery, bp);
 
         overlay = new FrameLayout(this);
         overlay.setVisibility(View.GONE);
@@ -998,6 +1035,7 @@ public class KioskActivity extends Activity {
         stickerView.setVisibility(View.GONE);
         todayCard.setVisibility(View.GONE);
         topLine.setVisibility(night ? View.GONE : View.VISIBLE);
+        battery.setVisibility(night ? View.VISIBLE : View.GONE);
         setHeroWeights(3f, 2f);
         subText.setMaxLines(2);
         primary.setVisibility(View.GONE);
@@ -1022,7 +1060,7 @@ public class KioskActivity extends Activity {
                 topLine.setText("");
                 bigText.setText("😴");
                 long next = store.nextWake();
-                String zzz = next > 0 ? "Zzz… see you at " + Alarms.formatTime(next) : "Zzz…";
+                String zzz = next > 0 ? getString(R.string.sleep_until, Alarms.formatTime(next)) : getString(R.string.sleep);
                 subText.setText(zzz);
                 Riddle latest = latestRiddle(store.deck());
                 if (latest != null) {
@@ -1040,14 +1078,14 @@ public class KioskActivity extends Activity {
                 if (quiet) {
                     choosing = false;
                 } else if (choosing && play != Play.NOTHING) {
-                    playButton.setText(play == Play.BONUS ? "⭐ Bonus round" : play == Play.RESUME ? "↩ Carry on" : "▶ Play");
+                    playButton.setText(play == Play.BONUS ? R.string.bonus_round : play == Play.RESUME ? R.string.carry_on : R.string.play);
                     choice.setVisibility(View.VISIBLE);
                 } else {
                     slider.setVisibility(View.VISIBLE);
-                    slider.setLabel("Slide to open");
+                    slider.setLabel(getString(R.string.slide_open));
                 }
                 if (store.inMaintenance(now)) {
-                    footer.setText("Maintenance mode until " + Alarms.formatTime(store.maintenanceUntil()));
+                    footer.setText(getString(R.string.maintenance_until, Alarms.formatTime(store.maintenanceUntil())));
                 } else {
                     footer.setVisibility(View.GONE);
                     fillShelf(store.deck(), store.srs().dayNumber(now), Stickers.starter(this).size());
@@ -1056,15 +1094,15 @@ public class KioskActivity extends Activity {
             }
             case CALLING:
                 topLine.setText("🔔 🔔 🔔");
-                bigText.setText("Times\ntables!");
+                bigText.setText(R.string.calling);
                 subText.setText("👋");
                 slider.setVisibility(View.VISIBLE);
-                slider.setLabel("Slide to start");
+                slider.setLabel(getString(R.string.slide_start));
                 Deck deck = store.deck();
                 if (deck.riddleDue(store.srs().dayNumber(now))) {
                     footer.setTextSize(20);
                     footer.setTextColor(Ui.INK);
-                    footer.setText(deck.riddles.isEmpty() ? "🧩 A new riddle is waiting!" : "🧩 Your riddle answer is waiting!");
+                    footer.setText(deck.riddles.isEmpty() ? R.string.riddle_waiting : R.string.riddle_answer_waiting);
                 }
                 break;
             case QUESTION: {
@@ -1074,8 +1112,8 @@ public class KioskActivity extends Activity {
                 subText.setText("= " + (typed.length() == 0 ? "?" : typed));
                 subText.setTextColor(typed.length() == 0 ? Ui.SOFT_INK : Ui.INK);
                 reserveFeedbackLines();
-                if (card.tricky) footer.setText("💪 A tricky one: you can do it!");
-                else if (session.isBonus()) footer.setText("⭐ Bonus round");
+                if (card.tricky) footer.setText(R.string.tricky);
+                else if (session.isBonus()) footer.setText(R.string.bonus_round);
                 keypad.setVisibility(View.VISIBLE);
                 break;
             }
@@ -1089,9 +1127,9 @@ public class KioskActivity extends Activity {
                     footer.setTextColor(Ui.INK);
                     String trick = Tricks.nines(feedbackCard.a, feedbackCard.b);
                     if (trick == null) {
-                        footer.setText("Not " + feedbackTyped + " — let's remember " + feedbackCard.answer() + "!");
+                        footer.setText(getString(R.string.wrong, feedbackTyped, feedbackCard.answer()));
                     } else {
-                        SpannableStringBuilder sb = new SpannableStringBuilder("Not " + feedbackTyped + " — here's a 9s trick:\n");
+                        SpannableStringBuilder sb = new SpannableStringBuilder(getString(R.string.wrong_nines, feedbackTyped) + "\n");
                         int start = sb.length();
                         sb.append(trick);
                         sb.setSpan(new StyleSpan(Typeface.BOLD), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -1117,12 +1155,39 @@ public class KioskActivity extends Activity {
                 footer.setTextColor(Ui.INK);
                 footer.setText(doneDetail);
                 primary.setVisibility(story == null || doneNextReady ? View.VISIBLE : View.INVISIBLE);
-                primary.setText(story == null ? "Bye bye 👋" : "Next ➜");
+                primary.setText(story == null ? R.string.bye : R.string.next);
                 break;
             case BOOK:
             case STORY:
                 break;
         }
+    }
+
+    /**
+     * For the layout audit, on a done screen with a sticker: every sticker phrase of the language in
+     * the phrase's place, and every badge line and streak line in at most two lines of the footer.
+     */
+    List<String> auditPhrases() {
+        List<String> out = new ArrayList<>();
+        if (mode != Mode.DONE || stickerView.getVisibility() != View.VISIBLE) {
+            out.add("needs a done screen with a sticker");
+            return out;
+        }
+        List<CharSequence> phrases = new ArrayList<>(Stickers.phrases(this).values());
+        java.util.Collections.addAll(phrases, getResources().getStringArray(R.array.sticker_phrases));
+        LayoutAudit.tryTexts(subText, phrases, "sticker phrase", out);
+        List<CharSequence> lines = new ArrayList<>();
+        List<Badges.Badge> all = new ArrayList<>(Badges.FIXED);
+        for (int t = 1; t <= 12; t++) all.add(Badges.table(t));
+        for (Badges.Badge b : all) lines.add(getString(R.string.new_badge, b.emoji, BadgeText.title(this, b)));
+        lines.add(getResources().getQuantityString(R.plurals.streak_line, 365, 365));
+        lines.add(StickerIcon.before(getString(R.string.new_sticker_count, 30, 30), Ui.ORANGE, Ui.dp(this, 22)));
+        int maxLines = footer.getMaxLines();
+        footer.setMaxLines(2); // the footer grows for a long one, but more than two lines would crowd the sticker
+        LayoutAudit.tryTexts(footer, lines, "done line", out);
+        footer.setMaxLines(maxLines);
+        out.add(0, phrases.size() + " phrases, " + lines.size() + " done lines");
+        return out;
     }
 
     /**
@@ -1176,11 +1241,12 @@ public class KioskActivity extends Activity {
     private void fillShelf(Deck deck, long today, int firstSet) {
         shelf.removeAllViews();
         int streak = deck.streak(today);
-        if (streak >= 1) addChip("🔥 " + streak + (streak == 1 ? " day" : " days"));
+        if (streak >= 1) addChip(getResources().getQuantityString(R.plurals.streak_chip, streak, streak));
         if (!deck.stickers.isEmpty()) {
             // Before the unlock she is collecting a set of known size; after it, no total.
-            addChip(StickerIcon.before(deck.stickers.size() + (deck.unlockedDay == 0 && firstSet > 0 ? " of " + firstSet : ""),
-                    Ui.NIGHT_INK, Ui.dp(this, 19)));
+            String count = deck.unlockedDay == 0 && firstSet > 0
+                    ? getString(R.string.count_of, deck.stickers.size(), firstSet) : String.valueOf(deck.stickers.size());
+            addChip(StickerIcon.before(count, Ui.NIGHT_INK, Ui.dp(this, 19)));
         }
         if (!deck.badges.isEmpty()) addChip("🏅 " + deck.badges.size());
         shelf.setVisibility(shelf.getChildCount() > 0 ? View.VISIBLE : View.GONE);
@@ -1246,12 +1312,12 @@ public class KioskActivity extends Activity {
         Store store = Store.get(this);
         long now = System.currentTimeMillis();
         if (store.pinLockedUntil() > now) {
-            Toast.makeText(this, "Try again later", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.pin_try_later, Toast.LENGTH_SHORT).show();
             return;
         }
         final boolean firstTime = store.pinHash() == null;
-        if (firstTime) PinPad.choose(this, "Choose a parent PIN (4-8 digits)", pin -> checkPin(pin, true));
-        else PinPad.show(this, "Parent PIN", pin -> checkPin(pin, false));
+        if (firstTime) PinPad.choose(this, getString(R.string.pin_choose), pin -> checkPin(pin, true));
+        else PinPad.show(this, getString(R.string.pin_title), pin -> checkPin(pin, false));
     }
 
     private void checkPin(String pin, boolean firstTime) {
@@ -1264,7 +1330,7 @@ public class KioskActivity extends Activity {
             store.recordPinResult(ok, System.currentTimeMillis());
             AppLog.log(this, "parent PIN " + (ok ? "accepted" : "rejected"));
             if (!ok) {
-                Toast.makeText(this, "Wrong PIN", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.pin_wrong, Toast.LENGTH_SHORT).show();
                 return;
             }
         }

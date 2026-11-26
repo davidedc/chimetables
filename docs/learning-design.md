@@ -90,6 +90,10 @@ The details are in [the scheduler](../README.md#the-scheduler-child-tuned-sm-2).
 - **About a third are number riddles she can work out in her head:** "Multiply me by myself, add
   me, and you get 42", chickens and cows by heads and legs, 37 × 3 = 111 so what's 37 × 6? The
   back of the card often has the trick or a bit of history ("a boy called Gauss…").
+- **Each language has its own riddles.** Most riddles are wordplay, which doesn't survive
+  translation, so the Dutch bank is written in Dutch: classic raadsels ("Wat is het eind van
+  alles? De letter s!"), wordplay that works only in Dutch ("zeven" without its z is "even"), and
+  the number riddles retold with euros, Dutch names and the tables up to 10.
 - **Nothing can be skipped by tapping.** On the explainer screens Next only appears after time to
   read; on a riddle card it only appears once she has opened the seal or turned the card over, and
   a card can't be turned until she has had a few seconds with the question again.

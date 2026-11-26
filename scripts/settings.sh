@@ -3,7 +3,8 @@
 #   scripts/settings.sh                                  show current settings
 #   scripts/settings.sh '{"week":"holiday"}'             change only the fields given
 #   scripts/settings.sh '{"school":{"mon":["07:45","17:00"],"quietStart":"21:00"}}'
-# Fields: tables (list of 1-12), maxFactor (10|12), week ("school"|"holiday": the plan in use),
+# Fields: language ("en"|"nl", or "" for the player's own language), tables (list of 1-12),
+#         maxFactor (10|12), week ("school"|"holiday": the plan in use),
 #         school / holiday: {"mon".."sun": ["HH:MM",...], quietStart, quietEnd} (only the days
 #         given change), sessionSize, newPerDay, volumePercent (0-100), beepRepeats,
 #         beepIntervalSeconds, brightness (0-255), screenTimeoutSeconds, newStickerEveryDays.

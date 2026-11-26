@@ -18,6 +18,9 @@ final class SlideToStart extends View {
     interface Listener { void onSlid(); }
 
     private static final float DONE_FRACTION = 0.92f;
+    private static final float LABEL_DP = 24;
+    /** A label too long for the track at full size shrinks, down to this. */
+    private static final float MIN_LABEL_DP = 17;
 
     private final Paint trackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -40,7 +43,7 @@ final class SlideToStart extends View {
         thumbPaint.setShadowLayer(Ui.dp(context, 3), 0, Ui.dp(context, 1), 0x40000000);
         setLayerType(LAYER_TYPE_SOFTWARE, thumbPaint);
         labelPaint.setColor(Ui.INK);
-        labelPaint.setTextSize(Ui.dp(context, 24));
+        labelPaint.setTextSize(Ui.dp(context, LABEL_DP));
         labelPaint.setTypeface(Typeface.DEFAULT_BOLD);
         labelPaint.setTextAlign(Paint.Align.CENTER);
         arrowPaint.setColor(Ui.ORANGE);
@@ -51,7 +54,38 @@ final class SlideToStart extends View {
 
     void setLabel(String text) {
         label = text;
+        fitLabel();
         invalidate();
+    }
+
+    String label() {
+        return label;
+    }
+
+    /** The space for the label: the track beside the thumb, with a little margin. */
+    private float labelRoom() {
+        return getWidth() - getHeight() - Ui.dp(getContext(), 12);
+    }
+
+    /** Full size if it fits beside the thumb, otherwise smaller (not below {@link #MIN_LABEL_DP}). */
+    private void fitLabel() {
+        float full = Ui.dp(getContext(), LABEL_DP);
+        labelPaint.setTextSize(full);
+        float width = labelPaint.measureText(label);
+        if (getWidth() > 0 && width > labelRoom()) {
+            labelPaint.setTextSize(Math.max(Ui.dp(getContext(), MIN_LABEL_DP), full * labelRoom() / width));
+        }
+    }
+
+    /** False if even the smallest label size is too long for the track (for the layout audit). */
+    boolean labelFits() {
+        return getWidth() == 0 || labelPaint.measureText(label) <= labelRoom() + 1;
+    }
+
+    @Override
+    protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+        super.onSizeChanged(w, h, oldw, oldh);
+        fitLabel();
     }
 
     void setListener(Listener l) {

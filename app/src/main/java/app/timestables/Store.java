@@ -135,7 +135,7 @@ public final class Store {
         if (settings == null) {
             String text = read(SETTINGS);
             try {
-                settings = text == null ? new Settings() : Json.settingsFromJson(text);
+                settings = text == null ? Settings.defaults(app.getString(R.string.lang)) : Json.settingsFromJson(text);
             } catch (Exception e) {
                 quarantine(SETTINGS, e);
                 settings = new Settings();

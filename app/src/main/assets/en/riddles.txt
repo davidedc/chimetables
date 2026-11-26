@@ -2,7 +2,7 @@
 # Q: the question (front of the card), A: the answer (back), F: optional "did you know?" for the back,
 # L: difficulty 1-3 (magnifying glasses). Blank line between riddles. A line with no tag continues the
 # one above. Classic folk riddles, and number riddles that can be worked out in your head.
-# Your own riddles go in family-assets/riddles-family.txt (same format, never committed).
+# Your own riddles go in family-assets/en/riddles-family.txt (same format, never committed).
 
 Q: What has keys but can't open locks?
 A: A piano!

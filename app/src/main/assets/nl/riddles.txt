@@ -1,0 +1,569 @@
+# Raadselkaarten, één per dag in deze volgorde (see docs/learning-design.md#riddles).
+# Dutch riddles written for Dutch, not translated from assets/en/riddles.txt: most riddles play on
+# words, so these are Dutch ones (classic raadsels and number riddles that can be worked out in your
+# head). Same format as the English file:
+# Q: the question (front of the card), A: the answer (back), F: optional "wist je dat?" for the back,
+# L: difficulty 1-3 (magnifying glasses). Blank line between riddles. A line with no tag continues the
+# one above. Your own riddles go in family-assets/nl/riddles-family.txt (same format, never committed).
+
+Q: Wat heeft poten, maar kan niet lopen?
+A: Een tafel!
+F: Net als de tafels die jij oefent: die lopen ook niet weg.
+L: 1
+
+Q: Hoe meer het droogt, hoe natter het wordt. Wat is het?
+A: Een handdoek.
+L: 1
+
+Q: Vermenigvuldig mij met mezelf en tel mij er daarna nog bij op. Dan krijg je 42. Wie ben ik?
+A: 6
+F: 6 × 6 = 36, en 36 + 6 = 42.
+L: 2
+
+Q: Wat heeft tanden, maar kan niet bijten?
+A: Een kam.
+L: 1
+
+Q: Hoe meer je er zet, hoe meer je er achterlaat. Wat zijn het?
+A: Voetstappen.
+L: 2
+
+Q: Ik ben een getal. Haal mijn eerste letter weg, dan word ik even. Wie ben ik?
+A: Zeven!
+F: Z-EVEN: zeven is oneven, maar het woord "even" zit erin verstopt.
+L: 1
+
+Q: Wat heeft een hals, maar geen hoofd?
+A: Een fles.
+L: 1
+
+Q: Wat heeft een tong, maar kan niet praten?
+A: Een schoen!
+L: 1
+
+Q: Vermenigvuldig alle cijfers op het toetsenbordje van dit spel met elkaar. Wat komt eruit?
+A: 0
+F: Er staat ook een 0 op, en alles keer 0 is 0.
+L: 1
+
+Q: Wat heeft een oog, maar kan niet zien?
+A: Een naald.
+L: 1
+
+Q: Wat gaat omhoog, maar komt nooit meer naar beneden?
+A: Je leeftijd!
+L: 1
+
+Q: Welk getal komt hierna?
+1, 4, 9, 16, 25, …
+A: 36
+F: Het zijn getallen keer zichzelf: 1 × 1, 2 × 2, 3 × 3, 4 × 4, 5 × 5… en 6 × 6 = 36.
+L: 1
+
+Q: Wat reist de hele wereld rond, maar blijft altijd in een hoekje?
+A: Een postzegel!
+L: 2
+
+Q: Wat heeft 21 ogen, maar kan niets zien?
+A: Een dobbelsteen!
+F: 1 + 2 + 3 + 4 + 5 + 6 = 21 ogen.
+L: 1
+
+Q: Ik zit in de tafel van 3 én in de tafel van 4, en ik ben groter dan 20 maar kleiner dan 30. Wie ben ik?
+A: 24
+F: Getallen die in de tafel van 3 en in die van 4 zitten, kun je allemaal door 12 delen: 12, 24, 36…
+L: 1
+
+Q: Wat is van jou, maar gebruiken anderen veel vaker dan jij?
+A: Je naam.
+L: 2
+
+Q: Wat zit vol gaatjes, maar houdt toch water vast?
+A: Een spons.
+L: 1
+
+Q: Hoeveel poten hebben 3 honden, 2 vogels en een goudvis samen?
+A: 16
+F: 3 × 4 = 12 hondenpoten, 2 × 2 = 4 vogelpoten, en een goudvis heeft er geen!
+L: 1
+
+Q: Ik ben lang als ik jong ben en kort als ik oud ben. Wat ben ik?
+A: Een kaars.
+L: 1
+
+Q: Sommige maanden hebben 31 dagen en sommige 30. Hoeveel maanden hebben er 28 dagen?
+A: Alle 12!
+F: Elke maand heeft minstens 28 dagen.
+L: 1
+
+Q: Kies een uitkomst van de tafel van 9 van 18 tot en met 90, en tel de twee cijfers bij elkaar op. Wat krijg je altijd?
+A: 9
+F: 18 → 1 + 8, 27 → 2 + 7, 45 → 4 + 5… De tientallen gaan steeds één omhoog en de eenheden één omlaag.
+L: 1
+
+Q: Wat is het eind van alles?
+A: De letter s!
+L: 1
+
+Q: Ik heb een mond, maar ik zeg nooit iets. Ik heb een bed, maar ik slaap er nooit in. Wat ben ik?
+A: Een rivier!
+F: Een rivier stroomt door zijn rivierbed naar zee, en komt daar uit bij de riviermond.
+L: 2
+
+Q: Ik ben een getal tussen 50 en 70, en ik ben een getal keer zichzelf. Wie ben ik?
+A: 64
+F: 8 × 8 = 64. En ook 4 × 4 × 4!
+L: 1
+
+Q: Wat kun je breken zonder het aan te raken?
+A: Een belofte.
+L: 2
+
+Q: Wat heeft een rug, maar geen botten?
+A: Een boek.
+L: 1
+
+Q: Een boer heeft kippen en koeien. Samen hebben ze 10 koppen en 28 poten. Hoeveel koeien zijn er?
+A: 4 koeien
+(en 6 kippen)
+F: Als het 10 kippen waren, had je 20 poten. Een koe heeft 2 poten meer, en 8 poten extra betekent 4 koeien.
+L: 2
+
+Q: Welke kaas wordt niet van melk gemaakt?
+A: Pindakaas!
+L: 1
+
+Q: Bij een hardloopwedstrijd haal je de loper in die tweede ligt. Op welke plek lig jij nu?
+A: Tweede!
+F: Je hebt de tweede plek overgenomen. Wie eerste ligt, is nog steeds voor je.
+L: 1
+
+Q: Wat vult een kamer, maar neemt geen ruimte in?
+A: Licht.
+L: 2
+
+Q: Laat je me vallen, dan breek ik. Lach je naar me, dan lach ik altijd terug. Wat ben ik?
+A: Een spiegel.
+L: 1
+
+Q: Ik ben het kleinste getal dat je precies kunt delen door 2, 3, 4, 5 én 6. Wie ben ik?
+A: 60
+F: 60 kun je op heel veel manieren eerlijk verdelen. Dat is een van de redenen dat een uur 60 minuten heeft.
+L: 2
+
+Q: Hoe meer je ervan weghaalt, hoe groter het wordt. Wat is het?
+A: Een gat.
+L: 2
+
+Q: Welke ring is vierkant?
+A: Een boksring!
+L: 2
+
+Q: Op elke verjaardag van 1 tot en met 10 kreeg je een taart met het juiste aantal kaarsjes. Hoeveel kaarsjes zijn dat samen?
+A: 55
+F: Maak paren: 1 + 10, 2 + 9, 3 + 8, 4 + 7, 5 + 6. Vijf paren van 11 is 55. Een jongen die Gauss heette, telde zo alle getallen van 1 tot en met 100 op: 50 paren van 101 = 5050.
+L: 2
+
+Q: Welk woord schrijf je altijd fout?
+A: "Fout"!
+L: 2
+
+Q: Wat begint met een t, eindigt met een t en zit vol t?
+A: Een theepot!
+F: De letter t klinkt precies als thee.
+L: 2
+
+Q: Een baksteen weegt 1 kilo plus een halve baksteen. Hoeveel weegt de hele baksteen?
+A: 2 kilo
+F: Als 1 kilo en een halve baksteen samen een hele baksteen zijn, dan is die 1 kilo de andere helft.
+L: 2
+
+Q: Waar komt morgen vóór vandaag?
+A: In het woordenboek!
+F: De m van morgen staat in het alfabet vóór de v van vandaag.
+L: 2
+
+Q: Wat heeft 13 harten, maar geen enkel hart dat klopt?
+A: Een spel kaarten.
+F: Er zitten 13 hartenkaarten in.
+L: 2
+
+Q: 37 × 3 = 111.
+Kun je 37 × 6 uitrekenen zonder lang te rekenen?
+A: 222
+F: 37 × 6 is het dubbele van 37 × 3, dus het dubbele van 111. En 37 × 9 = 333, 37 × 12 = 444…
+L: 2
+
+Q: Welk getal onder de tien schrijf je in letters achterstevoren precies hetzelfde?
+A: Negen!
+F: N-E-G-E-N, ook van achter naar voren. Zo'n woord heet een palindroom, net als "lepel".
+L: 2
+
+Q: Wat heeft een hoed en een voet, maar geen hoofd en geen schoenen?
+A: Een paddenstoel!
+L: 2
+
+Q: Daan is 4, en zijn zus is 3 keer zo oud. Als Daan 12 is, hoe oud is zijn zus dan?
+A: 20, niet 36!
+F: Ze is nu 12, dus 8 jaar ouder dan Daan. En 8 jaar ouder blijft ze altijd.
+L: 2
+
+Q: Ik scheer elke dag, maar mijn baard blijft even lang. Wie ben ik?
+A: De kapper!
+F: Hij scheert niet zijn eigen baard, maar die van anderen.
+L: 2
+
+Q: Wat is zo breekbaar dat het al breekt als je zijn naam zegt?
+A: Stilte.
+L: 2
+
+Q: Een slak klimt tegen een muur van 10 meter op. Elke dag klimt hij 3 meter omhoog, en elke nacht zakt hij 2 meter terug. Na hoeveel dagen is hij boven?
+A: 8 dagen
+F: Na 7 dagen en 7 nachten zit hij op 7 meter. Op dag 8 klimt hij 3 meter en is hij boven voordat hij terug kan zakken!
+L: 3
+
+Q: Ik heb steden, maar geen huizen. Bossen, maar geen bomen. Water, maar geen vissen. Wat ben ik?
+A: Een landkaart!
+L: 2
+
+Q: Wat kan niet praten, maar antwoordt toch als jij iets roept?
+A: Een echo.
+L: 2
+
+Q: Hoe vaak schrijf je het cijfer 7 als je alle getallen van 1 tot en met 100 opschrijft?
+A: 20
+F: 10 keer bij de eenheden (7, 17, 27 … 97) en 10 keer bij de tientallen (70 tot en met 79). In 77 zitten er twee!
+L: 2
+
+Q: Welk dier is het sterkst?
+A: De slak!
+F: Die draagt zijn hele huis op zijn rug.
+L: 1
+
+Q: Wat zit er midden in de zee?
+A: De letter e!
+F: Z-E-E.
+L: 1
+
+Q: 11 × 12 = 132
+11 × 13 = 143
+11 × 14 = 154
+Zie je de truc? Reken dan 11 × 26 uit.
+A: 286
+F: Haal de twee cijfers uit elkaar en zet hun som ertussen: 2 en 6, met 2 + 6 = 8 in het midden, maakt 286.
+L: 2
+
+Q: Wat gaat omhoog als de regen naar beneden komt?
+A: Een paraplu.
+L: 1
+
+Q: Welke beer kun je opeten?
+A: Een gummibeertje!
+L: 1
+
+Q: Meneer en mevrouw De Vries hebben 6 dochters, en elke dochter heeft 1 broer. Hoeveel mensen zijn er in het gezin De Vries?
+A: 9
+F: Alle dochters hebben dezelfde broer: 6 dochters + 1 zoon + 2 ouders = 9.
+L: 2
+
+Q: Geef me eten en ik groei. Geef me drinken en ik ga uit. Wat ben ik?
+A: Vuur.
+L: 2
+
+Q: Wat zie je één keer in een minuut, twee keer in een moment, maar nooit in duizend jaar?
+A: De letter m!
+L: 3
+
+Q: 5 vrienden spreken af, en iedereen geeft iedereen één keer een hand. Hoe vaak worden er handen geschud?
+A: 10
+F: De eerste geeft 4 handen, de volgende nog 3 nieuwe, dan 2, dan 1: 4 + 3 + 2 + 1 = 10.
+L: 2
+
+Q: Een meisje viel van een ladder van 6 meter, maar ze had nergens last van. Hoe kan dat?
+A: Ze viel van de onderste sport!
+L: 2
+
+Q: Wat heeft een staart, maar is geen dier?
+A: Een vlieger!
+F: Of een komeet: die heeft een staart van gas en stof.
+L: 1
+
+Q: In een la liggen 10 rode en 10 blauwe sokken door elkaar. In het donker grabbel je in de la. Hoeveel sokken moet je pakken om zeker twee van dezelfde kleur te hebben?
+A: 3
+F: Bij 3 sokken zijn er altijd minstens twee met dezelfde kleur.
+L: 2
+
+Q: Welke drie verschillende getallen geven hetzelfde antwoord als je ze optelt en als je ze met elkaar vermenigvuldigt?
+A: 1, 2 en 3
+F: 1 + 2 + 3 = 6 en 1 × 2 × 3 = 6.
+L: 2
+
+Q: Wat is sneller: warmte of kou?
+A: Warmte, want kou kun je vatten!
+F: Als je verkouden wordt, zeg je: ik heb kou gevat.
+L: 3
+
+Q: Welke boom heeft geen bladeren?
+A: Een stamboom!
+F: Een stamboom laat zien wie er allemaal in je familie zitten.
+L: 2
+
+Q: Denk aan een getal. Doe het keer 2 en tel er 6 bij op. Je krijgt 20. Aan welk getal dacht je?
+A: 7
+F: Reken terug: 20 − 6 = 14, en de helft van 14 is 7.
+L: 1
+
+Q: Wat kun je in een emmer doen om hem lichter te maken?
+A: Een gat!
+L: 2
+
+Q: Welk getal komt hierna?
+2, 3, 5, 8, 12, …
+A: 17
+F: De sprongen worden steeds één groter: +1, +2, +3, +4, en dan +5.
+L: 2
+
+Q: Wat is zwaarder: een kilo veren of een kilo stenen?
+A: Geen van beide: ze wegen allebei een kilo!
+L: 1
+
+Q: Wat moet je houden, nadat je het aan iemand hebt gegeven?
+A: Je woord!
+F: Als je iemand je woord geeft, beloof je iets. Dan moet je je woord ook houden.
+L: 2
+
+Q: Ik ben een getal van twee cijfers. Mijn eerste cijfer is het dubbele van mijn tweede cijfer, en samen zijn ze 9. Wie ben ik?
+A: 63
+F: 6 is het dubbele van 3, en 6 + 3 = 9. 63 is ook 7 × 9.
+L: 2
+
+Q: Wat moet je eerst breken voordat je het kunt gebruiken?
+A: Een ei.
+L: 1
+
+Q: Een pen en een gum kosten samen €1,10. De pen kost €1 meer dan de gum. Hoeveel kost de gum?
+A: 5 cent
+F: Geen 10 cent! Dan kost de pen €1,10 en kosten ze samen €1,20. Met een gum van 5 cent kost de pen €1,05: samen €1,10.
+L: 3
+
+Q: Ik ben zo licht als een veertje, maar zelfs de sterkste mens kan me geen vijf minuten vasthouden. Wat ben ik?
+A: Je adem.
+L: 2
+
+Q: Wat gooi je weg als je het nodig hebt, en haal je weer binnen als je het niet meer nodig hebt?
+A: Een anker.
+L: 3
+
+Q: 6 × 7 = 42.
+Hoeveel is dan 60 × 70?
+A: 4200
+F: 60 × 70 is 6 × 7 × 10 × 10, en dat is 42 × 100.
+L: 2
+
+Q: Welk getal onder de tien heeft vier verschillende letters die precies in de volgorde van het alfabet staan?
+A: Acht!
+F: A, C, H, T: elke letter komt in het alfabet na de letter ervoor.
+L: 3
+
+Q: Ik ben een cijfer. Zet je me op mijn kop, dan word ik 3 meer. Wie ben ik?
+A: 6
+F: Op zijn kop is een 6 een 9, en 6 + 3 = 9.
+L: 1
+
+Q: Wat loopt helemaal om de tuin heen, zonder te bewegen?
+A: Een hek.
+L: 2
+
+Q: Wat heeft een kop, maar geen gezicht?
+A: Een spijker!
+F: Of een kop thee!
+L: 2
+
+Q: Ik tel 5 bij 9 op en krijg 2. Hoe kan dat?
+A: Op een klok!
+F: 5 uur na 9 uur is het 2 uur.
+L: 2
+
+Q: Hoe noem je een boemerang die niet terugkomt?
+A: Een stok!
+L: 2
+
+Q: Wat kun je in je linkerhand houden, maar nooit in je rechterhand?
+A: Je rechterelleboog!
+F: Probeer het maar eens…
+L: 2
+
+Q: Een spin heeft 8 poten en een kever 6. In een doosje zitten 5 spinnen en kevers, met samen 34 poten. Hoeveel spinnen zijn er?
+A: 2 spinnen
+(en 3 kevers)
+F: 2 × 8 = 16 en 3 × 6 = 18, en 16 + 18 = 34.
+L: 2
+
+Q: Welk woord van vier letters wordt korter als je er twee letters bij zet?
+A: Kort!
+F: Kort + er = korter.
+L: 2
+
+Q: Welke planeet draagt ringen, maar heeft geen vingers?
+A: Saturnus!
+F: Om Saturnus draaien ringen van ijs en steen.
+L: 1
+
+Q: Een klok slaat 6 uur in 5 seconden. Hoe lang doet hij erover om 12 uur te slaan?
+A: 11 seconden
+F: Tel de pauzes, niet de slagen: 6 slagen hebben 5 pauzes van 1 seconde, en 12 slagen hebben er 11.
+L: 3
+
+Q: Wat heeft een bank, maar geen geld?
+A: Je woonkamer!
+F: Daar staat een bank om op te zitten.
+L: 1
+
+Q: Wat gaat door dorpen en weilanden, maar beweegt nooit?
+A: Een weg.
+L: 2
+
+Q: Hoe maak je 1000 met acht keer het cijfer 8, als je alleen mag optellen?
+A: 888 + 88 + 8 + 8 + 8
+F: 888 + 88 = 976, en nog drie keer 8 erbij maakt 1000.
+L: 3
+
+Q: Welke uitvinding laat je dwars door muren kijken?
+A: Een raam!
+L: 1
+
+Q: Hoeveel vierkanten zitten er in een vierkant van 3 bij 3 hokjes?
+A: 14
+F: 9 kleine vierkanten, 4 middelgrote (2 bij 2) en 1 grote: 9 + 4 + 1 = 14.
+L: 3
+
+Q: Wat is altijd vóór je, maar kun je toch niet zien?
+A: De toekomst.
+L: 2
+
+Q: Welk getal onder de 100 kun je precies door 7 delen en schrijf je met twee zevens?
+A: 77
+F: 77 = 7 × 11.
+L: 1
+
+Q: Wat heeft een duim en vier vingers, maar leeft niet?
+A: Een handschoen.
+L: 1
+
+Q: Bij welk getal heeft het woord precies evenveel letters als het getal zelf?
+A: Vier!
+F: V-I-E-R heeft 4 letters.
+L: 1
+
+Q: Kijk naar het laatste cijfer van elke uitkomst in de tafel van 8:
+8, 16, 24, 32, 40, …
+Welk patroon zie je?
+A: 8, 6, 4, 2, 0
+en dan begint het opnieuw!
+F: 48, 56, 64, 72 en 80 eindigen ook op 8, 6, 4, 2, 0.
+L: 1
+
+Q: Deel 30 door een half en tel er 10 bij op. Wat krijg je?
+A: 70
+F: Delen door een half betekent: hoeveel halven passen er in 30? Dat zijn er 60. En 60 + 10 = 70.
+L: 3
+
+Q: Je kunt mij precies delen door 5 én door 6, en ik zit tussen 70 en 100. Wie ben ik?
+A: 90
+F: Zulke getallen kun je allemaal door 30 delen: 30, 60, 90…
+L: 2
+
+Q: Een driehoek, een vierkant en een vijfhoek: hoeveel hoeken hebben ze samen?
+A: 12
+F: 3 + 4 + 5 = 12.
+L: 1
+
+Q: Hoeveel spinnen heb je nodig voor precies 72 poten?
+A: 9 spinnen
+F: Een spin heeft 8 poten, en 9 × 8 = 72.
+L: 1
+
+Q: De helft van een getal is 4 meer dan een kwart ervan. Welk getal is het?
+A: 16
+F: De helft van 16 is 8 en een kwart van 16 is 4, en 8 is 4 meer dan 4.
+L: 3
+
+Q: Er liggen 6 appels en je pakt er 4. Hoeveel heb jij er?
+A: 4
+(die je gepakt hebt!)
+L: 1
+
+Q: Hoeveel eieren kun je op een lege maag eten?
+A: Eén!
+F: Daarna is je maag niet meer leeg.
+L: 1
+
+Q: Hoe kun je water in een zeef dragen?
+A: Als het bevroren is!
+L: 2
+
+Q: Welke kant van een kat heeft de meeste haren?
+A: De buitenkant!
+L: 1
+
+Q: Wat valt elke dag, maar doet zich nooit pijn?
+A: De avond!
+F: Als het donker wordt, zeg je: de avond valt.
+L: 2
+
+Q: Op een dobbelsteen zijn de ogen van twee kanten die tegenover elkaar liggen samen altijd 7. Bovenop zie je er 2. Hoeveel ogen zitten er aan de onderkant?
+A: 5
+F: 2 + 5 = 7. Kijk maar eens naar een echte dobbelsteen!
+L: 1
+
+Q: In een klas zitten 30 kinderen. Er zijn 6 meisjes meer dan jongens. Hoeveel jongens zitten er in de klas?
+A: 12
+F: 12 jongens en 18 meisjes: samen 30, en 18 is 6 meer dan 12.
+L: 3
+
+Q: Welke sleutel past op geen enkel slot?
+A: Een sleutelbloem!
+F: Of een muzieksleutel: die staat aan het begin van de notenbalk.
+L: 2
+
+Q: Welk dier heeft een schild, maar vecht nooit?
+A: Een schildpad!
+L: 1
+
+Q: Wat zegt de grote schoorsteen tegen de kleine schoorsteen?
+A: "Jij bent nog veel te jong om te roken!"
+L: 1
+
+Q: Welke twee getallen zijn keer elkaar 36 en samen 13?
+A: 4 en 9
+F: 4 × 9 = 36 en 4 + 9 = 13.
+L: 2
+
+Q: Hoe vaak moet je een ronde taart van bovenaf recht doorsnijden voor 8 gelijke stukken?
+A: 4 keer
+F: Laat elke snee door het midden gaan: 4 sneden maken 8 punten.
+L: 2
+
+Q: Met welke drie munten betaal je precies 80 cent?
+A: 50 cent, 20 cent en 10 cent
+L: 1
+
+Q: Ik denk aan een getal. Ik doe het keer 7 en haal er 7 af. Dan krijg ik 42. Aan welk getal denk ik?
+A: 7
+F: 42 + 7 = 49, en 49 is 7 × 7.
+L: 2
+
+Q: In de schuur staan fietsen en driewielers: 7 in totaal, met 17 wielen. Hoeveel driewielers staan er?
+A: 3
+F: 4 fietsen hebben 8 wielen en 3 driewielers hebben er 9: samen 17.
+L: 3
+
+Q: Wat loopt, maar heeft geen benen?
+A: Water!
+F: En een klok, en je neus als je verkouden bent.
+L: 2
+
+Q: Welk paard kan niet galopperen?
+A: Een zeepaardje!
+F: Of het paard op een schaakbord.
+L: 1

@@ -12,7 +12,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -20,12 +19,12 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Optional celebration stickers from the APK's assets/stickers/ folder, which the build fills from
- * the git-ignored family-assets/stickers/ (personal photos never go into the repository). The
- * pictures directly in that folder are the first set: collecting all of them unlocks riddles and the
- * extra stickers in stickers/more/. Lines in stickers/phrases.txt map a file to what is shown under
- * it: {@code wow.png: Wow!! Amazing!} or {@code more/cap.png: Cool!}. With no stickers the
- * celebration uses emoji.
+ * Optional celebration stickers, one set per language: the APK's assets/&lt;lang&gt;/stickers/ folder,
+ * which the build fills from the git-ignored family-assets/&lt;lang&gt;/stickers/ (personal photos never
+ * go into the repository). The pictures directly in that folder are the first set: collecting all of
+ * them unlocks riddles and the extra stickers in stickers/more/. Lines in stickers/phrases.txt map a
+ * file to what is shown under it: {@code wow.png: Wow!! Amazing!} or {@code more/cap.png: Cool!}.
+ * With no stickers for the language the celebration uses emoji, and riddles unlock after a few days.
  */
 final class Stickers {
     static final class Sticker {
@@ -42,19 +41,18 @@ final class Stickers {
 
     private static final String DIR = "stickers";
     private static final String MORE = "more";
-    private static final List<String> DEFAULT_PHRASES = Arrays.asList("Superstar!", "You did it!", "Amazing work!");
     private static final Random RANDOM = new Random();
 
     private Stickers() {}
 
     /** The first set (unlocks riddles when complete). */
     static List<String> starter(Context context) {
-        return list(context, DIR, "");
+        return list(context, Lang.asset(context, DIR), "");
     }
 
     /** The extra stickers that join after the unlock, named "more/…". */
     static List<String> more(Context context) {
-        return list(context, DIR + "/" + MORE, MORE + "/");
+        return list(context, Lang.asset(context, DIR + "/" + MORE), MORE + "/");
     }
 
     private static List<String> list(Context context, String dir, String prefix) {
@@ -88,7 +86,7 @@ final class Stickers {
     static Bitmap load(Context context, String name, int sample) {
         BitmapFactory.Options opts = new BitmapFactory.Options();
         opts.inSampleSize = sample;
-        try (InputStream in = context.getAssets().open(DIR + "/" + name)) {
+        try (InputStream in = context.getAssets().open(Lang.asset(context, DIR + "/" + name))) {
             return BitmapFactory.decodeStream(in, null, opts);
         } catch (IOException e) {
             AppLog.log(context, "sticker " + name + " unreadable: " + e);
@@ -98,13 +96,15 @@ final class Stickers {
 
     static String phrase(Context context, String name) {
         String phrase = phrases(context).get(name);
-        return phrase != null ? phrase : DEFAULT_PHRASES.get(RANDOM.nextInt(DEFAULT_PHRASES.size()));
+        String[] defaults = context.getResources().getStringArray(R.array.sticker_phrases);
+        return phrase != null ? phrase : defaults[RANDOM.nextInt(defaults.length)];
     }
 
-    private static Map<String, String> phrases(Context context) {
+    /** Every phrase in the language's phrases.txt, by sticker (for the layout audit too). */
+    static Map<String, String> phrases(Context context) {
         Map<String, String> map = new HashMap<>();
         try (BufferedReader r = new BufferedReader(new InputStreamReader(
-                context.getAssets().open(DIR + "/phrases.txt"), StandardCharsets.UTF_8))) {
+                context.getAssets().open(Lang.asset(context, DIR + "/phrases.txt")), StandardCharsets.UTF_8))) {
             String line;
             while ((line = r.readLine()) != null) {
                 line = line.trim();

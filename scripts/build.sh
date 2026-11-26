@@ -31,8 +31,9 @@ EOF
     chmod 600 keystore/keystore.properties keystore/release.jks
 fi
 
-# Unit tests (JVM) exist for the debug build type only.
-./gradlew --quiet :app:testDebugUnitTest ":app:assemble${Variant}"
+# Unit tests (JVM) exist for the debug build type only. --no-watch-fs: Gradle's file watching once
+# missed edited sources and handed back the previous APK as up to date.
+./gradlew --quiet --no-watch-fs :app:testDebugUnitTest ":app:assemble${Variant}"
 apk="app/build/outputs/apk/$variant/app-$variant.apk"
 [ -f "$apk" ] || die "build finished but $apk is missing"
 echo "Built $apk"

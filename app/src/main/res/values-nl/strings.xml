@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nederlands. Same names as values/strings.xml (English); see the note there. -->
+<resources>
+    <string name="lang">nl</string>
+    <string name="app_name">Tafels</string>
+
+    <!-- ============================================================ the kiosk -->
+    <string name="slide_open">Schuif om te openen</string>
+    <string name="slide_start">Schuif om te beginnen</string>
+    <string name="sleep_until">Zzz… tot %s!</string>
+    <string name="sleep">Zzz…</string>
+    <string name="book_button">📒 Boek</string>
+    <string name="play">▶ Spelen</string>
+    <string name="bonus_round">⭐ Bonusronde</string>
+    <string name="carry_on">↩ Verder</string>
+    <string name="maintenance_until">Onderhoud tot %s</string>
+    <plurals name="streak_chip">
+        <item quantity="one">🔥 %d dag</item>
+        <item quantity="other">🔥 %d dagen</item>
+    </plurals>
+    <string name="count_of">%1$d van %2$d</string>
+
+    <string name="calling">Tijd voor\nde tafels!</string>
+    <string name="riddle_waiting">🧩 Er wacht een nieuw raadsel!</string>
+    <string name="riddle_answer_waiting">🧩 Het antwoord ligt klaar!</string>
+
+    <string name="tricky">💪 Een lastige, maar jij kunt het!</string>
+    <string name="wrong">Niet %1$s — onthoud: %2$d!</string>
+    <string name="wrong_nines">Niet %s — de truc van de 9:</string>
+
+    <string name="done_all">Dat was het voor nu!</string>
+    <string name="done_perfect">Perfect!</string>
+    <string name="done_great">Geweldig!</string>
+    <string name="done_well">Goed gedaan!</string>
+    <string name="done_bonus_great">Geweldige bonus!</string>
+    <string name="done_bonus">Bonus klaar!</string>
+    <string name="new_sticker">Nieuwe sticker!</string>
+    <string name="new_sticker_count">Nieuwe sticker! %1$d van %2$d</string>
+    <string name="new_badge">Nieuwe badge: %1$s %2$s</string>
+    <plurals name="streak_line">
+        <item quantity="one">🔥 %d dag op rij!</item>
+        <item quantity="other">🔥 %d dagen op rij!</item>
+    </plurals>
+    <string name="bye">Doei 👋</string>
+    <string name="next">Verder ➜</string>
+
+    <string name="story_all_stickers">Alle %d stickers!</string>
+    <string name="story_whole_set">Je hebt de hele set verzameld!</string>
+    <string name="story_unlocked">Vrijgespeeld!</string>
+    <string name="story_riddles_word">Raadsels</string>
+    <string name="story_riddles_sub">Een gloednieuw soort kaart, speciaal voor jou.</string>
+    <string name="story_how_title">Zo werken raadsels</string>
+    <string name="story_how_body">Bij je eerste spelletje van de dag krijg je een nieuwe raadselkaart.\n\nDenk er de hele dag over na…\n\nDe volgende dag draai je de kaart om en zie je het antwoord!</string>
+    <string name="story_and">En…</string>
+    <string name="story_more_stickers_word">Meer stickers</string>
+    <string name="story_more_stickers_sub">Je hebt ook meer stickers vrijgespeeld. Als je speelt, komen er nieuwe bij!</string>
+    <string name="story_book_title">Je boek</string>
+    <string name="story_book_word">Mijn boek</string>
+    <string name="story_book_sub">Je stickers, badges, raadsels en een kaart van je tafels. Op het slaapscherm: schuif om te openen en tik op 📒 Boek.</string>
+    <string name="riddle_yesterday">Het raadsel van gisteren</string>
+    <string name="riddle_last">Je vorige raadsel</string>
+    <string name="riddle_first">Je eerste raadsel</string>
+    <string name="riddle_today">Het raadsel van vandaag</string>
+    <string name="hint_turn_card">Tik op de kaart om hem om te draaien</string>
+    <string name="hint_did_you_get_it">Wist jij het?</string>
+    <string name="hint_open_seal">Tik op het zegel om de kaart te openen</string>
+    <string name="hint_think">Denk er maar over na… morgen komt het antwoord!</string>
+
+    <string name="card_number">"Raadsel nr. "</string>
+    <string name="card_answer_tomorrow">antwoord morgen</string>
+    <string name="card_answer_title">Het antwoord</string>
+    <string name="card_did_you_know">Wist je dat?</string>
+    <string name="card_tomorrow">🔒 Morgen!</string>
+    <string name="card_open_in_book">Open de kaart in je 📒 boek</string>
+
+    <string name="pin_try_later">Probeer het later nog eens</string>
+    <string name="pin_choose">Kies een ouderpincode (4-8 cijfers)</string>
+    <string name="pin_title">Ouderpincode</string>
+    <string name="pin_wrong">Verkeerde pincode</string>
+    <string name="pin_ok">OK</string>
+    <string name="pin_cancel">Annuleren</string>
+    <string name="pin_invalid">De pincode moet 4-8 cijfers hebben</string>
+    <string name="pin_again">Typ dezelfde pincode nog een keer</string>
+    <string name="pin_mismatch">De pincodes komen niet overeen. Er is niets gewijzigd.</string>
+
+    <!-- ============================================================ her book -->
+    <string name="book_title">📒 Mijn boek</string>
+    <string name="tab_stickers">Stickers</string>
+    <string name="tab_badges">🏅 Badges</string>
+    <string name="tab_map">🗺️ Kaart</string>
+    <string name="tab_riddles">🧩 Raadsels</string>
+    <string name="stickers_none">Nog geen stickers</string>
+    <string name="stickers_of">%1$d van %2$d stickers</string>
+    <plurals name="stickers_count">
+        <item quantity="one">%d sticker</item>
+        <item quantity="other">%d stickers</item>
+    </plurals>
+    <string name="stickers_collect">Verzamel ze allemaal!</string>
+    <string name="stickers_how">Speel goed en verdien een sticker.</string>
+    <string name="stickers_tap">Tik op een sticker om hem groot te zien.</string>
+    <string name="tap_to_close">Tik ergens om te sluiten</string>
+    <string name="badges_of">%1$d van %2$d badges</string>
+    <string name="badges_first">Speel en verdien je eerste!</string>
+    <string name="badge_earned">Verdiend op %s</string>
+    <string name="badges_still">Nog te vinden</string>
+    <string name="badge_secret">Geheime badge</string>
+    <string name="badge_secret_desc">Blijf spelen om hem te vinden!</string>
+    <string name="badges_tables">Tafelmeesters</string>
+    <string name="table_short">%d</string>
+    <string name="badges_tables_note">Ken je alle sommen van een tafel heel goed? Dan win je de medaille.</string>
+    <string name="map_title">Tafelkaart</string>
+    <string name="map_not_met">Nog niet gezien</string>
+    <string name="map_learning">Aan het leren</string>
+    <string name="map_know">Ken ik</string>
+    <string name="map_mastered">Onder de knie</string>
+    <string name="map_note">Bij elke som die je al hebt gehad, zie je het antwoord. Ken je een som 3 weken lang, dan wordt hij goud.</string>
+    <string name="riddles_none">Nog geen raadsels</string>
+    <string name="riddles_how">Bij je eerste spelletje van de dag krijg je een nieuw raadsel.</string>
+    <string name="riddles_of">Raadsel %1$d van %2$d</string>
+    <string name="riddle_gone">Dit raadsel zit niet meer in de doos.</string>
+    <string name="riddle_answer_tomorrow">🔒 Het antwoord komt morgen, bij je eerste spelletje.</string>
+    <string name="riddle_answer_today">🔒 Het antwoord komt vandaag, bij je eerste spelletje.</string>
+    <string name="riddle_open_seal">Tik op het zegel om de kaart te openen.</string>
+    <string name="riddle_turn">Tik op de kaart om hem om te draaien.</string>
+    <string name="time_to_play">🔔 Tijd om te spelen!</string>
+
+    <string-array name="sticker_phrases">
+        <item>Superster!</item>
+        <item>Het is je gelukt!</item>
+        <item>Knap gedaan!</item>
+    </string-array>
+
+    <!-- ============================================================ badges -->
+    <string name="badge_first_session">Eerste stapjes</string>
+    <string name="badge_first_session_desc">Voor het eerst gespeeld</string>
+    <string name="badge_streak_3">Lekker bezig</string>
+    <string name="badge_streak_3_desc">3 dagen op rij geoefend</string>
+    <string name="badge_streak_7">Weekwonder</string>
+    <string name="badge_streak_7_desc">7 dagen op rij geoefend</string>
+    <string name="badge_streak_14">Niet te stoppen</string>
+    <string name="badge_streak_14_desc">14 dagen op rij geoefend</string>
+    <string name="badge_streak_30">Volhouder</string>
+    <string name="badge_streak_30_desc">30 dagen op rij geoefend</string>
+    <string name="badge_perfect_1">In de roos</string>
+    <string name="badge_perfect_1_desc">Alle kaarten meteen goed in één spelletje</string>
+    <string name="badge_perfect_10">Diamant</string>
+    <string name="badge_perfect_10_desc">10 perfecte spelletjes</string>
+    <string name="badge_early_bird">Vroege vogel</string>
+    <string name="badge_early_bird_desc">Op 5 verschillende dagen \'s ochtends geoefend</string>
+    <string name="badge_full_house">Volle bak</string>
+    <string name="badge_full_house_desc">Op één dag elke oproep beantwoord</string>
+    <string name="badge_speedy">Bliksem</string>
+    <string name="badge_speedy_desc">10 keer op rij snel en goed</string>
+    <string name="badge_comeback">Comeback</string>
+    <string name="badge_comeback_desc">Een lastige kaart verslagen</string>
+    <string name="badge_answers_100">Honderdklapper</string>
+    <string name="badge_answers_100_desc">100 antwoorden</string>
+    <string name="badge_answers_500">Super 500</string>
+    <string name="badge_answers_500_desc">500 antwoorden</string>
+    <string name="badge_answers_1000">Duizendpoot</string>
+    <string name="badge_answers_1000_desc">1000 antwoorden</string>
+    <string name="badge_half_way">Halverwege</string>
+    <string name="badge_half_way_desc">De helft van je kaarten onder de knie</string>
+    <string name="badge_champion">Tafelkampioen</string>
+    <string name="badge_champion_desc">Alle kaarten onder de knie</string>
+    <string name="badge_table">Meester van de %d</string>
+    <string name="badge_table_desc">De tafel van %d helemaal onder de knie</string>
+
+    <!-- ============================================================ parent mode -->
+    <string name="parent_title">Instellingen voor ouders</string>
+    <string name="parent_progress">Voortgang</string>
+    <string name="stats_cards">%d kaarten in de gekozen tafels</string>
+    <string name="stats_levels">%1$d onder de knie (interval ≥ 3 weken), %2$d aan het leren, %3$d nog niet gezien</string>
+    <string name="stats_due">%1$d nu aan de beurt · %2$d lastig · nieuw vandaag: %3$d/%4$d</string>
+    <string name="stats_answers">%1$d antwoorden, %2$d%% Goed/Makkelijk</string>
+    <string name="stats_streak">Reeks: %1$d dag(en) · sessies tot nu toe: %2$d</string>
+    <string name="stats_stickers">Stickers verzameld: %1$d · nog te verdienen: %2$d</string>
+    <string name="stats_riddles">Raadsels: %1$d van %2$d gehad</string>
+    <string name="stats_riddles_locked">Raadsels: nog niet vrijgespeeld</string>
+    <string name="stats_next_wake">Volgend wekmoment: %s</string>
+    <string name="stats_none">geen</string>
+    <string name="cards_no_forgotten">Nog geen kaarten vergeten.</string>
+    <string name="cards_trickiest">Lastigste: %s</string>
+    <string name="cards_slowest">Langzaamste: %s</string>
+    <string name="seconds">%.1f s</string>
+    <string name="parent_badges">Badges (%d)</string>
+    <string name="badges_none">Nog geen.</string>
+    <string name="parent_tables">Tafels</string>
+    <string name="table_keep_one">Houd minstens één tafel aan</string>
+    <string name="table_stop_title">Stoppen met de tafel van %d?</string>
+    <string name="table_stop_message">Sommen die alleen in deze tafel zitten, zoals %1$d × %1$d, komen niet meer langs. De voortgang ervan blijft bewaard.</string>
+    <string name="table_stop">Stoppen</string>
+    <string name="table_keep">Houden</string>
+    <string name="multiply_up_to">Keersommen tot</string>
+    <string name="parent_wake_times">Wekmomenten</string>
+    <string name="school_weeks">Schoolweken</string>
+    <string name="holiday_weeks">Vakantieweken</string>
+    <string name="plan_in_use">Nu in gebruik.</string>
+    <string name="plan_not_in_use">Niet in gebruik.</string>
+    <string name="plan_use_now">Vanaf nu gebruiken</string>
+    <string name="same_as">hetzelfde als %s</string>
+    <string name="copy_day">Kopieer %s</string>
+    <string name="time_title">%1$s %2$s</string>
+    <string name="time_title_quiet">%1$s %2$s (in de stille uren: geen oproep)</string>
+    <string name="time_change">Tijd wijzigen…</string>
+    <string name="time_remove">Verwijderen</string>
+    <string name="time_as_on">"%1$s  (zoals op %2$s)"</string>
+    <string name="time_other">Een andere tijd…</string>
+    <string name="time_add_title">Wekmoment toevoegen op %s</string>
+    <string name="quiet_hours">Stille uren</string>
+    <string name="quiet_hours_note">Geen oproepen en geen spelletjes.</string>
+    <string name="quiet_from">Van %s</string>
+    <string name="quiet_to">Tot %s</string>
+    <string name="parent_sessions">Sessies</string>
+    <string name="cards_per_session">Kaarten per sessie</string>
+    <string name="new_per_day">Nieuwe kaarten per dag</string>
+    <string name="beeps_if_no_answer">Piepjes bij geen reactie</string>
+    <string name="parent_sound_screen">Geluid en scherm</string>
+    <string name="beep_volume">Volume van de piepjes</string>
+    <string name="test_beep">Piepje testen</string>
+    <string name="brightness">Helderheid</string>
+    <string name="parent_language">Taal</string>
+    <string name="parent_tools">Extra</string>
+    <string name="test_wake">Test-wekmoment over 1 minuut</string>
+    <string name="test_wake_toast">Zet het scherm uit en wacht een minuut</string>
+    <string name="change_pin">Pincode wijzigen</string>
+    <string name="pin_new">Nieuwe pincode (4-8 cijfers)</string>
+    <string name="pin_changed">Pincode gewijzigd</string>
+    <string name="reset_button">Alle voortgang wissen…</string>
+    <string name="reset_title">Alle voortgang wissen?</string>
+    <string name="reset_message">Alle kaarten worden weer nieuw. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="reset">Wissen</string>
+    <string name="cancel">Annuleren</string>
+    <string name="resume_kiosk">Kiosk nu hervatten</string>
+    <string name="exit_kiosk">Kiosk 30 min verlaten (onderhoud)</string>
+    <string name="settings_unavailable">Instellingen niet beschikbaar: %s</string>
+    <string name="done">Klaar</string>
+
+    <string name="maintenance_channel">Onderhoud</string>
+    <string name="maintenance_title">Kiosk gepauzeerd voor onderhoud</string>
+    <string name="maintenance_text">Tik om terug te gaan naar Tafels (automatisch om %s)</string>
+</resources>

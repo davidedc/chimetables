@@ -28,12 +28,14 @@ public final class Maintenance {
             Kiosk.dpm(context).setStatusBarDisabled(AdminReceiver.component(context), false);
             Kiosk.releaseLockTask(context);
         }
+        Context texts = Lang.apply(context);
         NotificationManager nm = context.getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Maintenance", NotificationManager.IMPORTANCE_LOW));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, texts.getString(R.string.maintenance_channel),
+                NotificationManager.IMPORTANCE_LOW));
         Notification n = new Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_launcher)
-                .setContentTitle("Kiosk paused for maintenance")
-                .setContentText("Tap to return to Times Tables (automatic at " + Alarms.formatTime(until) + ")")
+                .setContentTitle(texts.getString(R.string.maintenance_title))
+                .setContentText(texts.getString(R.string.maintenance_text, Alarms.formatTime(until)))
                 .setOngoing(true)
                 .setContentIntent(PendingIntent.getActivity(context, 11,
                         new Intent(context, KioskActivity.class).setAction(ACTION_END), PendingIntent.FLAG_UPDATE_CURRENT))

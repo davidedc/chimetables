@@ -2,6 +2,7 @@
 # Configure a device that has the app installed (scripts/install.sh). Safe to re-run.
 #   scripts/provision.sh              apply everything below (asks before setting device owner)
 #   scripts/provision.sh --keep-radios   leave Wi-Fi/Bluetooth as they are
+#   scripts/provision.sh --tz Europe/Amsterdam   another time zone (default Europe/London)
 #
 # What it does:
 #   - device owner (only if missing, after confirmation; needs no accounts and a single user)
@@ -12,14 +13,22 @@
 #   - display: navigation bar pushed off-screen (wm overscan) so the kiosk is truly full screen
 #   - DND off, so the alarm-stream chime is never silenced
 #   - app policies (via the app): lock task, kiosk as permanent HOME, keyguard + status bar off,
-#     30 s screen timeout, fixed brightness, OTA postponed, Europe/London, hide other apps
+#     30 s screen timeout, fixed brightness, OTA postponed, time zone, hide other apps
 #   - clock set from this Mac (no network on the device; auto time off)
 # Does NOT add the restrictions that block adb installs: that is scripts/harden.sh.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 
 KEEP_RADIOS=0
-[ "${1:-}" = "--keep-radios" ] && KEEP_RADIOS=1
+TZ_NAME=Europe/London
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --keep-radios) KEEP_RADIOS=1 ;;
+        --tz) TZ_NAME="${2:?--tz needs a zone, e.g. Europe/Amsterdam}"; shift ;;
+        *) die "unknown option $1 (see the top of this script)" ;;
+    esac
+    shift
+done
 
 # User-facing apps to hide (they stop running and disappear; unharden.sh brings them back).
 # All third-party apps are hidden too, except the ones in KEEP.
@@ -79,7 +88,7 @@ for p in $(adb_sh pm list packages -3 | sed 's/^package://'); do
     for k in "${KEEP[@]}"; do [ "$p" = "$k" ] && keep=1; done
     [ "$keep" = 0 ] && [ "$p" != "$PKG.devopts" ] && hide+=("$p")
 done
-app_cmd PROVISION --es tz Europe/London --es hide "$(IFS=,; echo "${hide[*]}")"
+app_cmd PROVISION --es tz "$TZ_NAME" --es hide "$(IFS=,; echo "${hide[*]}")"
 echo
 
 # The Developer-options helper is only needed before adb works; remove it once we're here.

@@ -14,6 +14,8 @@ public final class Settings {
     public Set<Integer> tables = new TreeSet<>(Arrays.asList(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12));
     /** Largest second factor (10 or 12). */
     public int maxFactor = 12;
+    /** "en", "nl", or "" for the device's language. */
+    public String language = "";
     /** Which week plan is in use: {@link #SCHOOL} or {@link #HOLIDAY}. */
     public String week = SCHOOL;
     public WeekPlan school = defaultSchool();
@@ -29,6 +31,19 @@ public final class Settings {
     public int screenTimeoutSeconds = 30;
     /** Once riddles are unlocked, a new sticker turns up at most every this many days. */
     public int newStickerEveryDays = 3;
+
+    /**
+     * Settings for a new player, by the device's language: Dutch schools learn the tables up to
+     * 10 × 10 ("de tafels van 1 t/m 10"), English ones up to 12 × 12.
+     */
+    public static Settings defaults(String language) {
+        Settings s = new Settings();
+        if ("nl".equals(language)) {
+            s.tables = new TreeSet<>(Arrays.asList(2, 3, 4, 5, 6, 7, 8, 9, 10));
+            s.maxFactor = 10;
+        }
+        return s;
+    }
 
     /** The week plan in use. */
     public WeekPlan plan() {
