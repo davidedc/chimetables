@@ -150,12 +150,12 @@ def riddle_keys(lang):
 
 def starter():
     d = f"{REPO}/family-assets/{LANG}/stickers"
-    return sorted(f for f in os.listdir(d) if f.endswith(".png"))
+    return sorted(f for f in os.listdir(d) if f.endswith(".png")) if os.path.isdir(d) else []
 
 
 def more():
     d = f"{REPO}/family-assets/{LANG}/stickers/more"
-    return sorted("more/" + f for f in os.listdir(d) if f.endswith(".png"))
+    return sorted("more/" + f for f in os.listdir(d) if f.endswith(".png")) if os.path.isdir(d) else []
 
 
 def today_day():
@@ -222,43 +222,69 @@ def set_language(lang):
     time.sleep(1.5)
 
 
+QUESTION = re.compile(r"^\s*(\d+) ([×÷:]) (\d+)$")
+
+
+def question():
+    """(a, sign, b, remainder key shown) of the question on screen, or None."""
+    ns = nodes()
+    q = next((n for n in ns if QUESTION.match(n["text"])), None)
+    if q is None:
+        return None
+    m = QUESTION.match(q["text"])
+    return int(m.group(1)), m.group(2), int(m.group(3)), any(n["text"] == "r" for n in ns)
+
+
 def answer_question(right=True):
-    q = find("×", wait=4)
+    """Types the answer (or a wrong one) to the question on screen; returns (a, sign, b, remainder)."""
+    q = None
+    for _ in range(12):
+        q = question()
+        if q:
+            break
+        time.sleep(0.5)
     if q is None:
         raise RuntimeError("no question")
-    m = re.match(r"\s*(\d+)\s*×\s*(\d+)", q["text"])
-    a, b = int(m.group(1)), int(m.group(2))
-    ans = a * b if right else a * b + 1
-    for ch in str(ans):
+    a, sign, b, rem = q
+    if sign == "×":
+        keys = str(a * b if right else a * b + 1)
+    elif rem:
+        groups, left = divmod(a, b)
+        wrong = groups - 1 if groups > 0 and len(str(groups - 1)) == len(str(groups)) else groups + 1
+        keys = (str(groups) + ("r" + str(left) if left else "")) if right else str(wrong)
+    else:
+        keys = str(a // b if right else a // b + 1)
+    for ch in keys:
         tap_text(ch, exact=True)
-    if not right:
+    if not right and sign == "×":
         tap_text("✓", exact=True)
-    return a, b
+    return q
+
+
+DONE_BUTTONS = ("Bye bye", "Doei", "Next ➜", "Verder ➜")
 
 
 def play_session(wrong=(), shots=None, max_cards=40):
-    """Answers until the done screen. wrong: set of question indexes (0-based) to get wrong."""
+    """Answers until the done screen (waiting through division intros). wrong: question indexes
+    (0-based) to get wrong."""
     i = 0
     while i < max_cards:
         q = None
-        for _ in range(10):
+        for _ in range(30):
             ns = nodes()
-            q = next((n for n in ns if re.match(r"^\d+ × \d+$", n["text"])), None)
-            keypad = any(n["text"] == "✓" for n in ns)
-            if q and keypad:
+            q = next((n for n in ns if QUESTION.match(n["text"])), None)
+            if q and any(n["text"] == "✓" for n in ns):
                 break
-            if any(n["text"] in ("Bye bye 👋", "Doei 👋", "Next ➜", "Verder ➜") for n in ns) or not keypad:
-                if not keypad and not q:
-                    return i
-            time.sleep(0.6)
+            if any(n["cls"].endswith("Button") and n["text"].startswith(DONE_BUTTONS) for n in ns):
+                return i
+            q = None
+            time.sleep(0.4)
         if not q:
             return i
         if shots and i in shots:
             shot(shots[i], settle=0.3)
         right = i not in wrong
         answer_question(right)
-        if not right and shots and ("wrong", i) in shots:
-            shot(shots[("wrong", i)], settle=0.4)
         time.sleep(0.9 if right else 5.0)
         i += 1
     return i

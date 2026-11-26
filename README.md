@@ -1,6 +1,6 @@
 # Chimetables
 
-A single-purpose, Tamagotchi-style times-tables flashcard device built from a MECHEN X55
+A single-purpose, Tamagotchi-style times-tables (and division) flashcard device built from a MECHEN X55
 "MP3 player" (MediaTek MT6750, Android 10, 480×800). The player sleeps, wakes itself at set
 times, chimes, and runs a short spaced-repetition session (default 5 cards), then switches the
 screen off and schedules the next wake-up. It is locked to this one app. It speaks English or
@@ -31,6 +31,13 @@ Plain Android Views, Java, no AndroidX, no Play Services, no network, no ads.
   one shows a gentle "Not 54, let's remember 56!" and the card comes back two cards later. A wrong
   9× answer shows the 9s trick instead: "9 × 6 = 60 − 6 = 54".
   Happy sounds only. There are no self-rating buttons: the app grades her (see the scheduler below).
+- **Division** comes in the same rounds, built on the facts she knows (see
+  [learning design](docs/learning-design.md#division)): `56 ÷ 8` once 7 × 8 has been known for a
+  week, introduced by "7 × 8 = 56" turning into "56 ÷ 8 = 7" on screen; a wrong answer shows a quick
+  way for that divisor ("36 → 18 → 9") or the times fact behind it. Then **remainders**:
+  `45 ÷ 7 = ?`, typed as 6 **r** 3, with a new sum each time and dots dropping into rows of 7 to
+  show the groups and what's left over. A round has at most one new times card and one new
+  division card.
 - **End:** "Well done!", or confetti, a fanfare and a **sticker** when at least 80% were right first
   time or a badge was earned (at most one *new* sticker a day; later ones re-show her collection).
   Then the screen goes off.
@@ -131,6 +138,7 @@ Tap the **top-left corner 7 times within 5 seconds**, then enter the PIN on the 
 
 - progress: mastered / learning / unseen / due / tricky cards, accuracy, streak, trickiest and
   slowest cards, every badge earned and when
+- division: off, facts, or facts and remainders (the default)
 - tables (1–12) and "multiply up to" 10 or 12. Switching a table off asks first ("Stop practising
   the 9× table?"), so a tap while scrolling can't do it unnoticed
 - wake-up times: two tabs, **School weeks** and **Holiday weeks** (✓ marks the one in use, "Use
@@ -158,6 +166,7 @@ scripts/settings.sh '{"tables":[2,3,4,5,10],"maxFactor":10}'
 scripts/settings.sh '{"sessionSize":6,"newPerDay":4}'
 scripts/settings.sh '{"volumePercent":60,"beepRepeats":3,"brightness":90}'
 scripts/settings.sh '{"language":"nl"}'                          # Dutch ("" = the player's own language)
+scripts/settings.sh '{"division":"facts"}'                       # division without remainders ("off", "remainders")
 ```
 
 Only the fields given change (in a plan, only the days given); the next wake-up is rescheduled
@@ -182,14 +191,14 @@ same key, and a device-owner app can't simply be uninstalled and reinstalled.
 | Script | Does |
 |---|---|
 | `build.sh [debug\|release]` | unit tests + APK. Debug builds are `testOnly` (removable device owner) |
-| `install.sh [debug\|release] [--force]` | install/update in place, handles hardened devices, syncs the clock; refuses while she's using the player (a call, a play, her book) unless `--force` |
+| `install.sh [debug\|release] [--force]` | install/update in place, handles hardened devices, syncs the clock, saves her progress to `logs/backup-*/` before and after; refuses while she's using the player (a call, a play, her book) unless `--force` |
 | `provision.sh [--keep-radios] [--tz Europe/Amsterdam]` | device owner (asks), Doze whitelist, DuraSpeed + vendor auto shutdown off, Wi-Fi/BT off, nav bar off-screen, DND off, kiosk policies, time zone (Europe/London unless `--tz`), hides 41 apps, clock |
 | `set-pin.sh` | set or reset the parent PIN (hidden input, stored only as a salted PBKDF2 hash) |
 | `settings.sh [json]` | show or change settings |
 | `sandbox.sh on [progress.json] \| off` | check any screen on the player without touching her progress: a throwaway copy (her progress, or a test file) with her settings and a parent PIN of its own; ends when the screen goes off, after 20 minutes or when a real call is due |
 | `harden.sh [--yes]` | restrictions: no factory reset (Settings), safe boot, users, installs/uninstalls, accounts, date/time, Bluetooth, crash dialogs. **USB debugging stays on.** |
 | `unharden.sh [--keep-owner] [--yes]` | emergency undo (see Recovery) |
-| `logs.sh [lines\|--follow]` | pulls `app.log` (wakes, beeps, sessions) and `reviews.jsonl` into `logs/`; prints the device state and her collection, and says when the extra stickers are running out |
+| `logs.sh [lines\|--follow]` | pulls `app.log` (wakes, beeps, sessions), `reviews.jsonl` and a copy of her progress and settings (`logs/backup-*/`) into `logs/`; prints the device state and her collection, and says when the extra stickers are running out |
 | `sync-time.sh` | sets the device clock from the Mac |
 
 Under the hood the scripts talk to the app through `CommandReceiver`, an adb-only broadcast receiver
@@ -237,7 +246,8 @@ Tests: `app/src/test/java/app/timestables/core/` (JVM, run by `build.sh`).
 🌱 First steps · 🔥 3-day streak · 📅 7 days · 🚀 14 days · 🏆 30 days · 🎯 perfect session ·
 💎 10 perfect sessions · 🐦 early bird (5 mornings) · 🏠 full house (every call in a day) ·
 ⚡ 10 quick right answers in a row · 💪 beat a tricky card · 💯/🎖️/👑 100/500/1000 answers ·
-🌓 half mastered · 🌕 everything mastered · 🏅 "7× master" for each table.
+🌓 half mastered · 🌕 everything mastered · 🏅 "7× master" for each table. With division:
+➗ first division fact · 🍪 first remainder · 🏅 "÷7 master" for each table.
 A streak counts days with at least one finished session; it isn't broken until a whole day is missed.
 
 ## Stickers
@@ -273,6 +283,8 @@ own riddles (family jokes and so on) can go in the git-ignored `family-assets/<l
 same format; one is mixed in after every four. Progress remembers riddles by their question, so the list can be
 edited or reordered later without her getting one twice. When the list runs out it starts again
 from the riddle she had longest ago.
+Each bank has division riddles mixed in, including what a remainder means in real life (100
+children, coaches of 52: 2 coaches, not 1 r 48).
 
 ## Languages
 
@@ -354,7 +366,7 @@ Not proven yet on the real device:
 ```
 app/src/main/java/app/timestables/
   core/            pure Java: Srs (scheduler), Answer (grading), Session, Deck, Badges, WakePlanner,
-                   Settings, WeekPlan, Json, PinHasher, Riddle
+                   Settings, WeekPlan, Json, PinHasher, Riddle, Division, Question, Tricks
   KioskActivity    the child's screen          ParentActivity  PIN-protected settings
   StoryView, RiddleCardView, RiddleBank        unlock explainer, riddle cards (seal, flip), the list
   BookView, TablesMapView, StickerIcon         her book
@@ -363,6 +375,7 @@ app/src/main/java/app/timestables/
   CommandReceiver  adb commands for scripts/   Stickers, Chime, ConfettiView, SlideToStart, PinPad, Ui
   Lang, BadgeText, LayoutAudit                 languages, badge names, the text-fit check
   BatteryView                                  the battery corner of the sleeping screen
+  FactFlipView, GroupsView                     division: a new fact's intro, a remainder's dots
 app/src/main/res/values*/strings.xml           every text, per language
 app/src/main/assets/<lang>/riddles.txt         the riddles, per language
 devopts/           helper APK to open Developer options

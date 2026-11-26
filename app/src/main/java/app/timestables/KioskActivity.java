@@ -31,7 +31,9 @@ import app.timestables.core.Answer;
 import app.timestables.core.Badges;
 import app.timestables.core.Card;
 import app.timestables.core.Deck;
+import app.timestables.core.Division;
 import app.timestables.core.PinHasher;
+import app.timestables.core.Question;
 import app.timestables.core.Rating;
 import app.timestables.core.Riddle;
 import app.timestables.core.Session;
@@ -75,6 +77,11 @@ public class KioskActivity extends Activity {
     private static final long WRONG_PAUSE_MS = 2800;
     /** Longer when the wrong-answer screen shows a trick to read. */
     private static final long TRICK_PAUSE_MS = 4500;
+    /** A wrong remainder: the dots drop into rows (about 2-3 s), then time to read why. */
+    private static final long REMAINDER_PAUSE_MS = 4500;
+    /** After a new division card's intro animation, time to read the result before it is asked. */
+    private static final long INTRO_READ_MS = 1600;
+    private static final long REMAINDER_INTRO_READ_MS = 3500;
     /** Share of cards right first time that earns confetti. */
     private static final int CELEBRATE_PERCENT = 80;
     private static final int MORNING_BEFORE_HOUR = 9;
@@ -95,7 +102,7 @@ public class KioskActivity extends Activity {
     /** A sandbox ends by itself after this long (and whenever the screen goes off). */
     private static final long SANDBOX_MS = 20 * 60_000L;
 
-    private enum Mode { SLEEPING, CALLING, QUESTION, FEEDBACK, DONE, BOOK, STORY }
+    private enum Mode { SLEEPING, CALLING, INTRO, QUESTION, FEEDBACK, DONE, BOOK, STORY }
 
     /** What sliding on the sleeping screen starts. */
     private enum Play { NOTHING, SESSION, BONUS, RESUME }
@@ -133,9 +140,11 @@ public class KioskActivity extends Activity {
     private final StringBuilder typed = new StringBuilder();
     private long questionShownAt;
     private long firstKeyMs = -1;
-    private Card feedbackCard;
+    private Question feedbackQuestion;
     private boolean feedbackRight;
     private String feedbackTyped;
+    /** The worked example on the intro screen of a new division card. */
+    private Question introQuestion;
 
     // Done screen
     private String doneEmoji;
@@ -166,6 +175,10 @@ public class KioskActivity extends Activity {
     private Button primary;
     private SlideToStart slider;
     private LinearLayout keypad;
+    /** "r", on the keypad for remainder sums only. */
+    private Button remainderKey;
+    private FactFlipView flipView;
+    private GroupsView groupsView;
     private ConfettiView confetti;
     private BatteryView battery;
 
@@ -173,6 +186,9 @@ public class KioskActivity extends Activity {
     private final Runnable giveUpTask = this::giveUp;
     private final Runnable sleepTask = this::goToSleep;
     private final Runnable nextTask = this::next;
+    private final Runnable introDoneTask = () -> {
+        if (mode == Mode.INTRO) askQuestion();
+    };
     private final Runnable endChoiceTask = () -> {
         choosing = false;
         if (mode == Mode.SLEEPING) render();
@@ -229,7 +245,8 @@ public class KioskActivity extends Activity {
             if (Store.inSandbox() && Alarms.KIND_SESSION.equals(intent.getStringExtra(Alarms.EXTRA_KIND))) {
                 setSandbox(false, null, "a real call is due"); // her call, with her progress
             }
-            if (mode == Mode.QUESTION || mode == Mode.FEEDBACK || mode == Mode.DONE || mode == Mode.STORY) {
+            if (mode == Mode.INTRO || mode == Mode.QUESTION || mode == Mode.FEEDBACK || mode == Mode.DONE
+                    || mode == Mode.STORY) {
                 AppLog.log(this, "wake while playing (" + mode + "): carrying on");
             } else if (mode == Mode.BOOK && book != null) {
                 // She's holding it and reading: no alarm, no snatching the book away. A soft chime
@@ -299,7 +316,7 @@ public class KioskActivity extends Activity {
         // The screen went off mid-call or mid-session (power button, or the child walked away and
         // the idle timeout ran out). Progress is saved per answer, so just go back to sleep.
         AppLog.log(this, "screen off during " + mode + (mode == Mode.CALLING ? " after " + beepsPlayed + " beeps" : ""));
-        if ((mode == Mode.QUESTION || mode == Mode.FEEDBACK) && session != null) {
+        if ((mode == Mode.INTRO || mode == Mode.QUESTION || mode == Mode.FEEDBACK) && session != null) {
             if (session.answers() > 0 && !session.isBonus()) recordSession(); // still counts for the streak
             if (!session.isDone()) {
                 paused = session;
@@ -408,8 +425,8 @@ public class KioskActivity extends Activity {
         Store store = Store.get(this);
         Settings s = store.settings();
         session = bonus
-                ? Session.bonus(store.deck(), store.srs(), store.activeCards(), s.sessionSize, random)
-                : Session.plan(store.deck(), store.srs(), store.activeCards(), s.sessionSize, s.newPerDay,
+                ? Session.bonus(store.deck(), store.srs(), store.sessionCards(), s.sessionSize, random)
+                : Session.plan(store.deck(), store.srs(), store.sessionCards(), s.sessionSize, s.newPerDay,
                         System.currentTimeMillis(), random);
         holdScreen(SESSION_IDLE_MS);
         AppLog.log(this, (bonus ? "bonus round start: " : "session start: ") + session.planned() + " cards"
@@ -421,25 +438,54 @@ public class KioskActivity extends Activity {
         showQuestion();
     }
 
+    /** The next card: a new division card is shown worked out first ({@link Session#needsIntro}). */
     private void showQuestion() {
+        Card card = session.current();
+        if (session.needsIntro(card)) showIntro(card);
+        else askQuestion();
+    }
+
+    private void askQuestion() {
         typed.setLength(0);
         firstKeyMs = -1;
         setMode(Mode.QUESTION);
         questionShownAt = lastModeChange;
     }
 
+    /**
+     * A new division fact: "7 × 8 = 56" turns into "56 ÷ 8 = 7". A new remainder card: a sum with a
+     * remainder, its dots dropping into rows. Then the card is asked (a remainder card: another sum).
+     */
+    private void showIntro(Card card) {
+        introQuestion = session.intro(card);
+        setMode(Mode.INTRO);
+        long ms;
+        if (introQuestion.isRemainder()) {
+            groupsView.play(introQuestion.left, introQuestion.right);
+            ms = 300 + 260L * (introQuestion.value + 1) + REMAINDER_INTRO_READ_MS;
+        } else {
+            flipView.play(introQuestion.value, introQuestion.right, getString(R.string.div_sign));
+            ms = 900 + 900 + INTRO_READ_MS;
+        }
+        AppLog.log(this, "intro " + card.id() + ": " + introQuestion.prompt("÷") + " = " + introQuestion.answer());
+        handler.postDelayed(introDoneTask, ms);
+    }
+
     private void onKey(String key) {
         if (mode != Mode.QUESTION || session == null || session.current() == null) return;
+        Question q = session.question();
         boolean submitted = false;
         if ("⌫".equals(key)) {
             if (typed.length() > 0) typed.setLength(typed.length() - 1);
         } else if ("✓".equals(key)) {
             submitted = true;
-        } else if (typed.length() < Answer.MAX_DIGITS) {
+        } else if ("r".equals(key) && (!q.isRemainder() || typed.length() == 0 || typed.indexOf("r") >= 0)) {
+            return; // "r" only once, after the number of groups
+        } else if (typed.length() < Answer.maxLength(q)) {
             if (firstKeyMs < 0) firstKeyMs = SystemClock.uptimeMillis() - questionShownAt;
             typed.append(key);
         }
-        Answer.Check check = Answer.check(typed.toString(), session.current().answer(), submitted);
+        Answer.Check check = Answer.check(typed.toString(), q, submitted);
         if (check == Answer.Check.INCOMPLETE) {
             render();
         } else {
@@ -449,16 +495,19 @@ public class KioskActivity extends Activity {
 
     private void answer(boolean right) {
         Card card = session.current();
+        Question q = session.question();
         boolean practice = session.isPractice(card);
         long now = System.currentTimeMillis();
         long totalMs = SystemClock.uptimeMillis() - questionShownAt;
-        Rating rating = session.answer(Answer.rate(right, firstKeyMs), now, firstKeyMs);
+        Rating rating = session.answer(Answer.rate(right, firstKeyMs, card), now, firstKeyMs);
         Store.get(this).saveDeck();
-        AppLog.log(this, (session.isBonus() ? "bonus answer " : practice ? "practice answer " : "answer ") + card.id()
+        String sum = q.isRemainder() ? " (" + q.left + "/" + q.right + ")" : "";
+        AppLog.log(this, (session.isBonus() ? "bonus answer " : practice ? "practice answer " : "answer ") + card.id() + sum
                 + " typed " + typed + (right ? " right" : " wrong") + " first key " + firstKeyMs + "ms total " + totalMs + "ms -> " + rating
                 + " " + card);
-        AppLog.review(this, "{\"t\":" + now + ",\"card\":\"" + card.id() + "\",\"typed\":\"" + typed
-                + "\",\"right\":" + right + ",\"rating\":\"" + rating + "\",\"grade\":\"" + Srs.grade(rating, firstKeyMs)
+        AppLog.review(this, "{\"t\":" + now + ",\"card\":\"" + card.id() + "\""
+                + (q.isRemainder() ? ",\"sum\":\"" + q.left + "/" + q.right + "\"" : "") + ",\"typed\":\"" + typed
+                + "\",\"right\":" + right + ",\"rating\":\"" + rating + "\",\"grade\":\"" + Srs.grade(rating, card.asTimesMs(firstKeyMs))
                 + "\",\"firstKeyMs\":" + firstKeyMs + ",\"totalMs\":" + totalMs + ",\"state\":\"" + card.state
                 + "\",\"ivl\":" + card.intervalDays + ",\"ease\":" + Math.round(card.ease * 100) / 100.0
                 + ",\"lapses\":" + card.lapses + ",\"due\":" + card.dueAt
@@ -467,12 +516,18 @@ public class KioskActivity extends Activity {
         else if (rating == Rating.EASY) Chime.easy();
         else Chime.good();
 
-        feedbackCard = card;
+        feedbackQuestion = q;
         feedbackRight = right;
         feedbackTyped = typed.toString();
         setMode(Mode.FEEDBACK);
-        handler.postDelayed(nextTask, right ? RIGHT_PAUSE_MS
-                : Tricks.nines(card.a, card.b) != null ? TRICK_PAUSE_MS : WRONG_PAUSE_MS);
+        long pause = RIGHT_PAUSE_MS;
+        if (!right && q.isRemainder()) {
+            groupsView.play(q.left, q.right);
+            pause = 300 + 260L * (q.value + 1) + REMAINDER_PAUSE_MS;
+        } else if (!right) {
+            pause = q.isTimes() && Tricks.nines(q.left, q.right) == null ? WRONG_PAUSE_MS : TRICK_PAUSE_MS;
+        }
+        handler.postDelayed(nextTask, pause);
     }
 
     private void next() {
@@ -912,6 +967,13 @@ public class KioskActivity extends Activity {
         stickerView.setScaleType(ImageView.ScaleType.FIT_CENTER);
         stickerView.setVisibility(View.GONE);
         hero.addView(stickerView, new FrameLayout.LayoutParams(-1, -1));
+        // Division: a new fact's intro, and a remainder's groups of dots.
+        flipView = new FactFlipView(this);
+        flipView.setVisibility(View.GONE);
+        hero.addView(flipView, new FrameLayout.LayoutParams(-1, -1));
+        groupsView = new GroupsView(this);
+        groupsView.setVisibility(View.GONE);
+        hero.addView(groupsView, new FrameLayout.LayoutParams(-1, -1));
         todayCard = new RiddleCardView(this, true);
         todayCard.setVisibility(View.GONE);
         FrameLayout.LayoutParams tcp = new FrameLayout.LayoutParams(-1, -1);
@@ -1004,13 +1066,18 @@ public class KioskActivity extends Activity {
     private LinearLayout buildKeypad() {
         LinearLayout pad = new LinearLayout(this);
         pad.setOrientation(LinearLayout.VERTICAL);
-        String[][] rows = {{"1", "2", "3"}, {"4", "5", "6"}, {"7", "8", "9"}, {"⌫", "0", "✓"}};
+        // "r" (remainder) shows only for sums with a remainder, between 0 and ✓.
+        String[][] rows = {{"1", "2", "3"}, {"4", "5", "6"}, {"7", "8", "9"}, {"⌫", "0", "r", "✓"}};
         for (String[] row : rows) {
             LinearLayout line = new LinearLayout(this);
             line.setOrientation(LinearLayout.HORIZONTAL);
             for (String key : row) {
-                int color = "✓".equals(key) ? Ui.GREEN : "⌫".equals(key) ? Ui.SOFT_INK : Ui.BLUE;
+                int color = "✓".equals(key) ? Ui.GREEN : "⌫".equals(key) ? Ui.SOFT_INK : "r".equals(key) ? Ui.BOOK_PURPLE : Ui.BLUE;
                 Button b = Ui.button(this, key, color, 30);
+                if ("r".equals(key)) {
+                    remainderKey = b;
+                    b.setVisibility(View.GONE);
+                }
                 b.setOnClickListener(v -> onKey(key));
                 LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, Ui.dp(this, 58), 1f);
                 int m = Ui.dp(this, 4);
@@ -1034,6 +1101,15 @@ public class KioskActivity extends Activity {
         bigText.setVisibility(View.VISIBLE);
         stickerView.setVisibility(View.GONE);
         todayCard.setVisibility(View.GONE);
+        boolean groups = mode == Mode.INTRO && introQuestion != null && introQuestion.isRemainder()
+                || mode == Mode.FEEDBACK && !feedbackRight && feedbackQuestion != null && feedbackQuestion.isRemainder();
+        boolean flip = mode == Mode.INTRO && introQuestion != null && !introQuestion.isRemainder();
+        if (!flip) flipView.stop();
+        if (!groups) groupsView.stop();
+        flipView.setVisibility(flip ? View.VISIBLE : View.GONE);
+        groupsView.setVisibility(groups ? View.VISIBLE : View.GONE);
+        if (flip || groups) bigText.setVisibility(View.GONE);
+        remainderKey.setVisibility(View.GONE);
         topLine.setVisibility(night ? View.GONE : View.VISIBLE);
         battery.setVisibility(night ? View.VISIBLE : View.GONE);
         setHeroWeights(3f, 2f);
@@ -1053,6 +1129,7 @@ public class KioskActivity extends Activity {
         footer.setTextSize(16);
         footer.setMinLines(0);
         footer.setMaxLines(Integer.MAX_VALUE);
+        footer.setFallbackLineSpacing(true);
         footer.setTextColor(night ? Ui.NIGHT_INK : Ui.SOFT_INK);
 
         switch (mode) {
@@ -1105,39 +1182,63 @@ public class KioskActivity extends Activity {
                     footer.setText(deck.riddles.isEmpty() ? R.string.riddle_waiting : R.string.riddle_answer_waiting);
                 }
                 break;
+            case INTRO: {
+                topLine.setText(progressStars());
+                reserveFeedbackLines();
+                footer.setTextColor(Ui.INK);
+                keypad.setVisibility(View.VISIBLE);
+                keypad.setAlpha(0.35f);
+                if (introQuestion.isRemainder()) {
+                    // The worked example: its dots fill the screen (no keypad), the sum underneath.
+                    keypad.setVisibility(View.GONE);
+                    setHeroWeights(4f, 1f);
+                    subText.setText(introQuestion.prompt(getString(R.string.div_sign)) + " = " + shown(introQuestion.answer()));
+                    subText.setTextColor(Ui.INK);
+                    footer.setText(getString(R.string.intro_remainder, introQuestion.value, introQuestion.right,
+                            introQuestion.remainder));
+                } else {
+                    subText.setText("");
+                    footer.setText(R.string.intro_divide);
+                }
+                break;
+            }
             case QUESTION: {
                 Card card = session.current();
+                Question q = session.question();
                 topLine.setText(progressStars());
-                bigText.setText(card.a + " × " + card.b);
-                subText.setText("= " + (typed.length() == 0 ? "?" : typed));
+                bigText.setText(q.prompt(getString(R.string.div_sign)));
+                subText.setText("= " + (typed.length() == 0 ? "?" : shown(typed.toString())));
                 subText.setTextColor(typed.length() == 0 ? Ui.SOFT_INK : Ui.INK);
                 reserveFeedbackLines();
                 if (card.tricky) footer.setText(R.string.tricky);
+                else if (q.isRemainder()) footer.setText(R.string.remainder_hint);
                 else if (session.isBonus()) footer.setText(R.string.bonus_round);
                 keypad.setVisibility(View.VISIBLE);
+                remainderKey.setVisibility(q.isRemainder() ? View.VISIBLE : View.GONE);
                 break;
             }
             case FEEDBACK: {
+                Question q = feedbackQuestion;
                 topLine.setText(progressStars());
-                bigText.setText(feedbackCard.a + " × " + feedbackCard.b);
-                subText.setText("= " + feedbackCard.answer() + (feedbackRight ? " ✓" : ""));
+                String sign = getString(R.string.div_sign);
+                boolean dots = !feedbackRight && q.isRemainder();
+                if (dots) {
+                    setHeroWeights(4f, 1f);
+                    subText.setText(q.prompt(sign) + " = " + shown(q.answer()));
+                } else {
+                    bigText.setText(q.prompt(sign));
+                    subText.setText("= " + shown(q.answer()) + (feedbackRight ? " ✓" : ""));
+                }
                 subText.setTextColor(Ui.GREEN);
                 reserveFeedbackLines();
                 if (!feedbackRight) {
                     footer.setTextColor(Ui.INK);
-                    String trick = Tricks.nines(feedbackCard.a, feedbackCard.b);
-                    if (trick == null) {
-                        footer.setText(getString(R.string.wrong, feedbackTyped, feedbackCard.answer()));
-                    } else {
-                        SpannableStringBuilder sb = new SpannableStringBuilder(getString(R.string.wrong_nines, feedbackTyped) + "\n");
-                        int start = sb.length();
-                        sb.append(trick);
-                        sb.setSpan(new StyleSpan(Typeface.BOLD), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                        footer.setText(sb);
-                    }
+                    footer.setText(wrongExplained(q, feedbackTyped));
                 }
-                keypad.setVisibility(View.VISIBLE);
+                // The keypad stays (faded) so the question doesn't jump, except under the dots, which need the room.
+                keypad.setVisibility(dots ? View.GONE : View.VISIBLE);
                 keypad.setAlpha(0.35f);
+                remainderKey.setVisibility(q.isRemainder() ? View.VISIBLE : View.GONE);
                 break;
             }
             case DONE:
@@ -1178,7 +1279,10 @@ public class KioskActivity extends Activity {
         LayoutAudit.tryTexts(subText, phrases, "sticker phrase", out);
         List<CharSequence> lines = new ArrayList<>();
         List<Badges.Badge> all = new ArrayList<>(Badges.FIXED);
-        for (int t = 1; t <= 12; t++) all.add(Badges.table(t));
+        for (int t = 1; t <= 12; t++) {
+            all.add(Badges.table(t));
+            all.add(Badges.divisionTable(t));
+        }
         for (Badges.Badge b : all) lines.add(getString(R.string.new_badge, b.emoji, BadgeText.title(this, b)));
         lines.add(getResources().getQuantityString(R.plurals.streak_line, 365, 365));
         lines.add(StickerIcon.before(getString(R.string.new_sticker_count, 30, 30), Ui.ORANGE, Ui.dp(this, 22)));
@@ -1191,6 +1295,46 @@ public class KioskActivity extends Activity {
     }
 
     /**
+     * For the layout audit, on a question or feedback screen: the two lines under the sum for every
+     * wrong answer there can be (every times, division and remainder sum up to 12 × 12, with the
+     * longest kinds of wrong answer), and the intro and hint lines, must fit the two lines there.
+     */
+    List<String> auditFeedback() {
+        List<String> out = new ArrayList<>();
+        if (mode != Mode.FEEDBACK && mode != Mode.QUESTION) {
+            out.add("needs a question or feedback screen");
+            return out;
+        }
+        List<CharSequence> texts = new ArrayList<>();
+        for (int a = 2; a <= 12; a++) {
+            for (int b = 2; b <= 12; b++) {
+                texts.add(wrongExplained(Question.of(new Card(a, b)), String.valueOf(a * b + 1)));
+                texts.add(wrongExplained(Question.of(new Card(Card.Kind.DIVIDE, a, b)), String.valueOf(a + 10)));
+                Card rem = new Card(Card.Kind.REMAINDER, 0, b);
+                for (int left : new int[] {0, b - 1}) {
+                    Question q = Question.remainder(rem, a * b + left);
+                    for (String typed : new String[] {(a - 1) + "r" + (b + 1), (a + 1) + "r1", (a - 1) + "r" + (b - 1),
+                        String.valueOf(a), a + "r" + (left == 0 ? 1 : 0)}) {
+                        texts.add(wrongExplained(q, typed));
+                    }
+                    if (left > 0 && a <= 6) {
+                        texts.add(getString(R.string.intro_remainder, q.value, q.right, q.remainder));
+                    }
+                }
+            }
+        }
+        texts.add(getString(R.string.intro_divide));
+        texts.add(getString(R.string.remainder_hint));
+        texts.add(getString(R.string.tricky));
+        CharSequence was = footer.getText();
+        reserveFeedbackLines();
+        LayoutAudit.tryTexts(footer, texts, "under the sum", out);
+        footer.setText(was);
+        out.add(0, texts.size() + " explanations");
+        return out;
+    }
+
+    /**
      * Nothing during quiet hours; otherwise the unfinished session if it was left in the last
      * 10 minutes, a new session if anything is due, else a bonus round.
      */
@@ -1198,7 +1342,7 @@ public class KioskActivity extends Activity {
         Settings s = store.settings();
         if (quietNow(s)) return Play.NOTHING;
         if (resumable() != null) return Play.RESUME;
-        List<Card> active = store.activeCards();
+        List<Card> active = store.sessionCards();
         if (!Session.nothingToDo(store.deck(), store.srs(), active, s.newPerDay, now)) return Play.SESSION;
         return Session.bonusAvailable(active) ? Play.BONUS : Play.NOTHING;
     }
@@ -1209,6 +1353,49 @@ public class KioskActivity extends Activity {
         return paused;
     }
 
+    /** What she typed, for the screen: "6 r 3" ("6 rest 3" in Dutch). */
+    private String shown(String typed) {
+        return Question.shown(typed, getString(R.string.remainder_word));
+    }
+
+    /**
+     * After a wrong answer: what it isn't, and a way to get there (bold), in two lines.
+     * Times: the 9s trick or just the answer. Division: a quick way for that divisor ("72 → 36 → 18")
+     * or else the times fact behind it ("8 × 7 = 56, so 56 ÷ 8 = 7"). Remainder: what went wrong
+     * ({@link Division#slip}) and the working ("6 × 7 = 42, and 45 − 42 = 3").
+     */
+    private CharSequence wrongExplained(Question q, String typedNow) {
+        String not = shown(typedNow);
+        String sign = getString(R.string.div_sign);
+        String first, how;
+        if (q.isTimes()) {
+            how = Tricks.nines(q.left, q.right);
+            if (how == null) return getString(R.string.wrong, not, q.value);
+            first = getString(R.string.wrong_nines, not);
+        } else if (!q.isRemainder()) {
+            how = Tricks.divide(q.left, q.right);
+            if (how != null) {
+                int way = getResources().getIdentifier("div_trick_" + q.right, "string", getPackageName());
+                first = getString(R.string.wrong_div_trick, not, getString(way));
+            } else {
+                first = getString(R.string.wrong_div_think, not);
+                how = getString(R.string.div_family, q.right, q.value, q.left, sign);
+            }
+        } else {
+            int[] slips = {R.string.rem_too_much_left, R.string.rem_too_many, R.string.rem_too_few,
+                R.string.rem_no_remainder, R.string.rem_wrong_remainder};
+            first = getString(slips[Division.slip(q, typedNow).ordinal()], not, q.right);
+            int groups = q.value * q.right;
+            how = q.remainder > 0 ? getString(R.string.rem_work, q.value, q.right, groups, q.left, q.remainder)
+                    : getString(R.string.rem_work_exact, q.value, q.right, groups);
+        }
+        SpannableStringBuilder sb = new SpannableStringBuilder(first + "\n");
+        int start = sb.length();
+        sb.append(how);
+        sb.setSpan(new StyleSpan(Typeface.BOLD), start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return sb;
+    }
+
     /**
      * Gives the footer the same two-line height on the question and feedback screens, so the
      * "let's remember" line doesn't shrink and shift the sum when it appears.
@@ -1216,6 +1403,9 @@ public class KioskActivity extends Activity {
     private void reserveFeedbackLines() {
         footer.setTextSize(20);
         footer.setLines(2);
+        // Two lines of the same height even with a symbol from another font ("36 → 18 → 9"), so the
+        // sum above doesn't move when the explanation appears.
+        footer.setFallbackLineSpacing(false);
     }
 
     private void setHeroWeights(float heroWeight, float subWeight) {

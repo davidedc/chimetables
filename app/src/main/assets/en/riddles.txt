@@ -154,6 +154,11 @@ Q: What gets bigger the more you take away from it?
 A: A hole.
 L: 2
 
+Q: 100 children are going on a school trip. Each coach holds 52. How many coaches do they need?
+A: 2 coaches
+F: 100 ÷ 52 = 1 r 48. Those 48 children need seats too, so the answer goes up to 2.
+L: 2
+
 Q: What has four wheels and flies?
 A: A bin lorry!
 F: All those flies buzzing round it…
@@ -168,6 +173,12 @@ Q: What word is spelled wrong in every dictionary?
 A: "Wrong"!
 L: 2
 
+Q: 45 eggs go into boxes of 6. How many boxes can you fill right up?
+A: 7 full boxes
+(and 3 eggs left over)
+F: 45 ÷ 6 = 7 r 3. Three eggs don't fill a box, so the answer stays at 7.
+L: 2
+
 Q: What starts with T, ends with T, and has T in it?
 A: A teapot!
 L: 2
@@ -180,6 +191,11 @@ L: 2
 Q: Where does today come before yesterday?
 A: In the dictionary!
 L: 2
+
+Q: A spider has 8 legs. A box of spiders has 56 legs altogether. How many spiders are in the box?
+A: 7
+F: 56 ÷ 8 = 7, because 7 × 8 = 56.
+L: 1
 
 Q: What has 13 hearts, but none of them beat?
 A: A pack of cards.
@@ -197,6 +213,11 @@ A: A ton!
 F: Backwards, T-O-N spells N-O-T.
 L: 2
 
+Q: I have more than 10 sweets but fewer than 100. Shared between 3, 4 or 5 friends, there's always exactly 1 left over. How many sweets do I have?
+A: 61
+F: 60 is in the 3, 4 and 5 times tables, so 60 + 1 = 61 always leaves 1 over.
+L: 3
+
 Q: What has one head, one foot and four legs?
 A: A bed.
 L: 2
@@ -209,6 +230,11 @@ L: 2
 Q: I shave every day, but my beard stays the same. Who am I?
 A: A barber.
 L: 2
+
+Q: Which is bigger: 48 ÷ 6 or 48 ÷ 8?
+A: 48 ÷ 6 = 8
+F: Sharing between fewer people gives everyone more: 48 ÷ 8 is only 6.
+L: 1
 
 Q: What is so fragile that saying its name breaks it?
 A: Silence.
@@ -223,6 +249,11 @@ Q: I have cities but no houses, forests but no trees, and water but no fish. Wha
 A: A map!
 L: 2
 
+Q: I'm a number. Divide me by 7 and you get 6, with 3 left over. Who am I?
+A: 45
+F: 6 × 7 = 42, and 42 + 3 = 45.
+L: 2
+
 Q: What can't talk, but answers when you speak to it?
 A: An echo.
 L: 2
@@ -234,6 +265,11 @@ L: 2
 
 Q: What kind of room has no doors or windows?
 A: A mushroom!
+L: 1
+
+Q: 8 friends share 3 pizzas. Each pizza is cut into 8 slices. How many slices does each friend get?
+A: 3
+F: 3 × 8 = 24 slices, and 24 ÷ 8 = 3.
 L: 1
 
 Q: Which letter of the alphabet has the most water?
@@ -253,6 +289,11 @@ Q: What goes up when the rain comes down?
 A: An umbrella.
 L: 1
 
+Q: What is 1000 ÷ 10 ÷ 10 ÷ 10?
+A: 1
+F: Each ÷ 10 takes a zero away: 1000 → 100 → 10 → 1.
+L: 1
+
 Q: What do you call a bear with no teeth?
 A: A gummy bear!
 L: 1
@@ -264,6 +305,11 @@ L: 2
 
 Q: Feed me and I grow, but give me a drink and I go out. What am I?
 A: Fire.
+L: 2
+
+Q: Halve 96, halve it again, and halve it once more. What have you divided 96 by, and what do you get?
+A: By 8, and you get 12.
+F: 96 → 48 → 24 → 12. Halving three times is the same as dividing by 8: 96 ÷ 8 = 12.
 L: 2
 
 Q: What can you see once in a minute, twice in a moment, but never in a thousand years?
@@ -279,6 +325,11 @@ Q: A girl fell off a 6-metre ladder but didn't get hurt. How?
 A: She fell off the bottom step!
 L: 2
 
+Q: A week has 7 days. How many whole weeks are there in 50 days, and how many days are left over?
+A: 7 weeks and 1 day
+F: 50 ÷ 7 = 7 r 1.
+L: 2
+
 Q: What has lots of letters inside, but never reads any of them?
 A: A postbox.
 L: 1
@@ -290,6 +341,11 @@ L: 2
 
 Q: What is in seasons, seconds, centuries and minutes, but not in decades, years or days?
 A: The letter N!
+L: 3
+
+Q: 24 children make teams that are all the same size, with nobody left out. How many children could be in each team (more than 1)?
+A: 2, 3, 4, 6, 8 or 12
+F: Those are the numbers that divide 24 exactly (apart from 1 and 24).
 L: 3
 
 Q: What is easy to get into but hard to get out of?
@@ -305,6 +361,11 @@ Q: Which travels faster, heat or cold?
 A: Heat, because you can catch a cold!
 L: 2
 
+Q: How many 5 minutes are there in an hour?
+A: 12
+F: 60 ÷ 5 = 12. Look at the 12 numbers on a clock!
+L: 1
+
 Q: I have keys but no locks, and space but no room. You can enter, but you can't go outside. What am I?
 A: A keyboard!
 L: 2
@@ -317,6 +378,11 @@ L: 1
 Q: What can you put in a bucket to make it lighter?
 A: A hole!
 L: 2
+
+Q: 9 ÷ 9, 7 ÷ 7 and 12 ÷ 12 all give the same answer. What is it?
+A: 1
+F: Share 9 things between 9 groups, and each group gets exactly 1.
+L: 1
 
 Q: What's orange and sounds like a parrot?
 A: A carrot!
@@ -331,6 +397,12 @@ L: 2
 Q: Which is heavier, a kilo of feathers or a kilo of bricks?
 A: Neither: they both weigh a kilo!
 L: 1
+
+Q: 63 ÷ 9 = 7.
+So what's 630 ÷ 9?
+A: 70
+F: Ten times as much to share means ten times as much each.
+L: 2
 
 Q: What can be cracked, made, told and played?
 A: A joke!

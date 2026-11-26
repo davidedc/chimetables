@@ -4,7 +4,8 @@
 # Updating keeps progress and settings. On a hardened device the install block is lifted for
 # the update and put back afterwards. Also sets the device clock from this Mac.
 # An update restarts the app, so it refuses while she is using it (a call, a play, the riddle
-# screens, her book, or parent mode) unless --force is given.
+# screens, her book, or parent mode) unless --force is given. Her progress is copied to
+# logs/backup-*/ before and after (from versions that can, see pull_backup in env.sh).
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 cd "$ROOT"
@@ -33,6 +34,7 @@ if adb_sh pm path "$PKG" | grep -q package:; then
         *) [ "$force" = 1 ] || die "the player is in use right now ($mode): try again when the screen is off, or add --force" ;;
     esac
 fi
+adb_sh pm path "$PKG" | grep -q package: && pull_backup
 if [ "$hardened" = 1 ]; then
     echo "device is hardened: lifting the install block for this update"
     app_cmd ALLOW_INSTALLS >/dev/null
@@ -49,5 +51,7 @@ case "$out" in
 esac
 
 adb_sh am start -n "$PKG/.KioskActivity" >/dev/null
+sleep 2
+pull_backup
 sync_time
 echo "Installed $(adb_sh dumpsys package "$PKG" | sed -n 's/^ *versionName=//p' | head -1 || true) ($variant)"

@@ -50,6 +50,8 @@ final class BookView extends FrameLayout {
     private final boolean riddlesOpen;
     private int current = -1;
     private int riddleIndex = -1;
+    /** The map page shows division instead of times (when division is on). */
+    private boolean divisionMap;
     private float downX, downY;
     private boolean swiping;
 
@@ -260,7 +262,9 @@ final class BookView extends FrameLayout {
         Deck deck = store.deck();
         Settings s = store.settings();
         LinearLayout col = column(c);
-        int total = Badges.FIXED.size() + s.tables.size();
+        boolean division = !app.timestables.core.Division.OFF.equals(s.division);
+        List<Badges.Badge> fixed = Badges.fixed(s);
+        int total = fixed.size() + s.tables.size() * (division ? 2 : 1);
         col.addView(heading(c, c.getString(R.string.badges_of, deck.badges.size(), total),
                 deck.badges.isEmpty() ? c.getString(R.string.badges_first) : null));
 
@@ -269,12 +273,12 @@ final class BookView extends FrameLayout {
         SimpleDateFormat day = new SimpleDateFormat("d MMM", Lang.locale(c));
         for (Map.Entry<String, Long> e : earned) {
             Badges.Badge b = Badges.byId(e.getKey());
-            if (b == null || b.id.startsWith("table_")) continue;
+            if (b == null || b.table > 0) continue;
             col.addView(badgeRow(c, b.emoji, BadgeText.title(c, b), BadgeText.description(c, b),
                     c.getString(R.string.badge_earned, day.format(new Date(e.getValue()))), true));
         }
         boolean header = false;
-        for (Badges.Badge b : Badges.FIXED) {
+        for (Badges.Badge b : fixed) {
             if (deck.badges.containsKey(b.id)) continue;
             if (!header) {
                 col.addView(section(c, c.getString(R.string.badges_still)));
@@ -311,6 +315,22 @@ final class BookView extends FrameLayout {
         note.setText(R.string.badges_tables_note);
         note.setPadding(Ui.dp(c, EDGE - 12), Ui.dp(c, 6), 0, Ui.dp(c, 6));
         col.addView(note);
+        if (division) {
+            col.addView(section(c, c.getString(R.string.badges_div_tables)));
+            List<String> labels = new ArrayList<>();
+            List<Integer> colors = new ArrayList<>();
+            for (int t : s.tables) {
+                boolean got = deck.badges.containsKey(Badges.divisionTable(t).id);
+                labels.add(got ? "🏅" + t : c.getString(R.string.div_table_short, t));
+                colors.add(got ? Ui.GOLD : Ui.FAINT);
+            }
+            chipRows(c, col, labels, colors, Ui.SOFT_INK);
+            TextView dnote = Ui.text(c, 14, Ui.SOFT_INK, false);
+            dnote.setGravity(Gravity.START);
+            dnote.setText(R.string.badges_div_note);
+            dnote.setPadding(Ui.dp(c, EDGE - 12), Ui.dp(c, 6), 0, Ui.dp(c, 6));
+            col.addView(dnote);
+        }
         return scroll(c, col);
     }
 
@@ -352,14 +372,44 @@ final class BookView extends FrameLayout {
     private View mapPage() {
         Context c = getContext();
         Settings s = store.settings();
-        List<Card> active = store.activeCards();
+        boolean divisionOn = !app.timestables.core.Division.OFF.equals(s.division);
+        boolean division = divisionOn && divisionMap;
+        List<Card> shown = new ArrayList<>();
+        List<Card> remainders = new ArrayList<>();
+        for (Card card : division ? store.sessionCards() : store.activeCards()) {
+            if (card.kind == (division ? Card.Kind.DIVIDE : Card.Kind.TIMES)) shown.add(card);
+            else if (card.kind == Card.Kind.REMAINDER) remainders.add(card);
+        }
         int[] counts = new int[4];
-        for (Card card : active) counts[TablesMapView.level(card)]++;
+        for (Card card : shown) counts[TablesMapView.level(card)]++;
+        String sign = c.getString(R.string.div_sign);
 
         LinearLayout col = column(c);
-        col.addView(heading(c, c.getString(R.string.map_title), null));
+        LinearLayout head = new LinearLayout(c);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.addView(heading(c, c.getString(division ? R.string.map_division_title : R.string.map_title), null),
+                new LinearLayout.LayoutParams(0, -2, 1f));
+        if (divisionOn) {
+            // × | ÷: which map
+            for (boolean d : new boolean[] {false, true}) {
+                TextView t = Ui.text(c, 20, d == division ? Color.WHITE : Ui.INK, true);
+                t.setText(d ? sign : "×");
+                t.setBackground(rounded(d == division ? Ui.BOOK_PURPLE : Ui.FAINT, 16));
+                t.setOnClickListener(v -> {
+                    if (divisionMap == d) return;
+                    divisionMap = d;
+                    page.removeAllViews();
+                    page.addView(mapPage(), new LayoutParams(-1, -1));
+                });
+                LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(Ui.dp(c, 52), Ui.dp(c, 36));
+                tp.setMargins(0, 0, Ui.dp(c, d ? EDGE - 12 : 6), Ui.dp(c, 6));
+                head.addView(t, tp);
+            }
+        }
+        col.addView(head, new LinearLayout.LayoutParams(-1, -2));
         TablesMapView map = new TablesMapView(c);
-        map.bind(s.tables, s.maxFactor, store.deck().cards);
+        if (division) map.bindDivision(s.tables, s.maxFactor, store.deck().cards, sign);
+        else map.bind(s.tables, s.maxFactor, store.deck().cards);
         col.addView(map, new LinearLayout.LayoutParams(-1, -2));
 
         LinearLayout legend = null;
@@ -386,10 +436,40 @@ final class BookView extends FrameLayout {
         }
         TextView note = Ui.text(c, 14, Ui.SOFT_INK, false);
         note.setGravity(Gravity.START);
-        note.setText(R.string.map_note);
+        note.setText(division ? R.string.map_division_note : R.string.map_note);
         note.setPadding(Ui.dp(c, EDGE - 12), Ui.dp(c, 8), Ui.dp(c, EDGE - 12), 0);
         col.addView(note);
+        if (division && !remainders.isEmpty()) {
+            col.addView(section(c, c.getString(R.string.map_remainders)));
+            List<String> labels = new ArrayList<>();
+            List<Integer> colors = new ArrayList<>();
+            remainders.sort((x, y) -> Integer.compare(x.b, y.b));
+            for (Card r : remainders) {
+                labels.add(sign + r.b);
+                colors.add(TablesMapView.COLORS[TablesMapView.level(r)]);
+            }
+            chipRows(c, col, labels, colors, Ui.INK);
+        }
         return scroll(c, col);
+    }
+
+    /** Six to a row, like the medals. */
+    private static void chipRows(Context c, LinearLayout col, List<String> labels, List<Integer> colors, int ink) {
+        LinearLayout row = null;
+        for (int i = 0; i < labels.size(); i++) {
+            if (i % 6 == 0) {
+                row = new LinearLayout(c);
+                col.addView(row, new LinearLayout.LayoutParams(-1, Ui.dp(c, 46)));
+            }
+            TextView chip = Ui.text(c, 17, ink, true);
+            chip.setText(labels.get(i));
+            chip.setBackground(rounded(colors.get(i), 14));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -1, 1f);
+            int m = Ui.dp(c, EDGE - 12);
+            lp.setMargins(m, m, m, m);
+            row.addView(chip, lp);
+        }
+        while (row != null && row.getChildCount() < 6) row.addView(new View(c), new LinearLayout.LayoutParams(0, -1, 1f));
     }
 
     // ---------------------------------------------------------------- riddles

@@ -14,6 +14,11 @@ public final class Settings {
     public Set<Integer> tables = new TreeSet<>(Arrays.asList(2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12));
     /** Largest second factor (10 or 12). */
     public int maxFactor = 12;
+    /**
+     * Division: {@link Division#OFF}, {@link Division#FACTS} or {@link Division#REMAINDERS} (facts and
+     * remainders). On by default: each fact only starts once its times fact is known.
+     */
+    public String division = Division.REMAINDERS;
     /** "en", "nl", or "" for the device's language. */
     public String language = "";
     /** Which week plan is in use: {@link #SCHOOL} or {@link #HOLIDAY}. */

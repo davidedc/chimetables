@@ -1,9 +1,34 @@
 package app.timestables.core;
 
-/** One flashcard "a x b" plus its spaced-repetition state. 7x8 and 8x7 are different cards. */
+/**
+ * One flashcard plus its spaced-repetition state. Three kinds:
+ * <ul>
+ *   <li>{@link Kind#TIMES} "a × b" (id "7x8"); 7x8 and 8x7 are different cards.</li>
+ *   <li>{@link Kind#DIVIDE} "a·b ÷ b = a" (id "56/8": a = 7 is the answer, b = 8 the divisor), one for
+ *       each times card, so 56 ÷ 8 and 56 ÷ 7 are different cards.</li>
+ *   <li>{@link Kind#REMAINDER} "dividing by b, with a remainder" (id "r7", a = 0): one card per divisor
+ *       for the skill, with a new sum each time ({@link Division#remainderQuestion}).</li>
+ * </ul>
+ * A times fact's family (7x8, 8x7, 56/8, 56/7) shares {@link #family}: never two in one session.
+ */
 public final class Card {
     public enum State { NEW, LEARNING, REVIEW, RELEARNING }
 
+    public enum Kind {
+        TIMES(1.0), DIVIDE(1.5), REMAINDER(2.5);
+
+        /**
+         * How much longer than a times fact this kind may take and still count as quick (or not
+         * slow): division is a step more, a remainder two.
+         */
+        final double time;
+
+        Kind(double time) {
+            this.time = time;
+        }
+    }
+
+    public final Kind kind;
     public final int a;
     public final int b;
 
@@ -30,25 +55,63 @@ public final class Card {
     public long revealMsAvg;
 
     public Card(int a, int b) {
+        this(Kind.TIMES, a, b);
+    }
+
+    public Card(Kind kind, int a, int b) {
+        this.kind = kind;
         this.a = a;
         this.b = b;
     }
 
+    /** The answer of a times or division fact (a remainder card's answer depends on its sum). */
     public int answer() {
-        return a * b;
+        return kind == Kind.TIMES ? a * b : a;
     }
 
     public String id() {
-        return id(a, b);
+        switch (kind) {
+            case DIVIDE: return divideId(a, b);
+            case REMAINDER: return remainderId(b);
+            default: return id(a, b);
+        }
     }
 
-    /** The commuted card (8x7 for 7x8); the same id for squares. */
-    public String siblingId() {
-        return id(b, a);
+    /** The times fact's family this card belongs to ("7x8" for 7x8, 8x7, 56/8 and 56/7); "r7" for a remainder card. */
+    public String family() {
+        return kind == Kind.REMAINDER ? id() : Math.min(a, b) + "x" + Math.max(a, b);
     }
 
     public static String id(int a, int b) {
         return a + "x" + b;
+    }
+
+    /** "56/8": 56 ÷ 8 = {@code quotient}. */
+    public static String divideId(int quotient, int divisor) {
+        return quotient * divisor + "/" + divisor;
+    }
+
+    public static String remainderId(int divisor) {
+        return "r" + divisor;
+    }
+
+    /** For parents and logs: "7×8", "56÷8", "÷7 r". */
+    public String label(String divide) {
+        return label(divide, "r");
+    }
+
+    /** As {@link #label(String)}, with the language's word for a remainder (Dutch: ":7 rest"). */
+    public String label(String divide, String remainder) {
+        switch (kind) {
+            case DIVIDE: return a * b + divide + b;
+            case REMAINDER: return divide + b + " " + remainder;
+            default: return a + "×" + b;
+        }
+    }
+
+    /** {@code ms} as if it were a times fact: division may take longer and still be quick. */
+    public long asTimesMs(long ms) {
+        return ms <= 0 ? ms : Math.round(ms / kind.time);
     }
 
     public boolean isDue(long now) {

@@ -79,7 +79,7 @@ adb shell am broadcast -n app.timestables/.CommandReceiver -a app.timestables.cm
 ```
 
 The commands are `STATUS`, `PROVISION`, `HARDEN`, `ALLOW_INSTALLS`, `UNHARDEN`, `SET_PIN`,
-`TEST_WAKE`, `SETTINGS`, `SET_TIME`, `RESTRICT`, `CAPTURE`, `SANDBOX`, `SCHEDULE`, `BEEP`,
+`TEST_WAKE`, `SETTINGS`, `SET_TIME`, `RESTRICT`, `CAPTURE`, `SANDBOX`, `BACKUP`, `SCHEDULE`, `BEEP`,
 `RESET_PROGRESS`, and `AUDIT`, `AUDIT_RIDDLES`, `AUDIT_PHRASES` (text that doesn't fit, see the
 README's [Languages](../README.md#languages)).
 `scripts/env.sh` wraps them as `app_cmd`.
@@ -88,7 +88,7 @@ README's [Languages](../README.md#languages)).
 
 | What | Where | Notes |
 |---|---|---|
-| cards, streaks, badges, stickers collected, riddles dealt | `progress.json` in app-private storage | written atomically after every answer; a corrupt file is kept aside, not lost. Riddles are stored by a hash of the question, so the list can change |
+| cards, streaks, badges, stickers collected, riddles dealt | `progress.json` in app-private storage | written atomically after every answer; a corrupt file is kept aside, not lost. Riddles are stored by a hash of the question, so the list can change. Division cards are a separate list (`divCards`) that a version without division ignores. When an update changes the format, the old file is first kept as `progress.v1.json` (and so on). `BACKUP` copies these where adb can pull them (`logs.sh` and `install.sh` do) |
 | riddles | `assets/<lang>/riddles.txt` (+ optional `riddles-family.txt`) | in the APK, one bank per language; see the README |
 | texts | `res/values/strings.xml`, `res/values-nl/strings.xml` | in the APK; the language is the player's own unless the settings pick one |
 | settings | `settings.json` in app-private storage | parent mode or `scripts/settings.sh`; holds both week plans and which is in use. A file from before week plans becomes the holiday plan, still in use |

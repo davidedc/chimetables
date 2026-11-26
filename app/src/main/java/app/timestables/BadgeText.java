@@ -13,11 +13,13 @@ final class BadgeText {
     private BadgeText() {}
 
     static String title(Context c, Badges.Badge b) {
-        return b.table > 0 ? c.getString(R.string.badge_table, b.table) : c.getString(string(c, "badge_" + b.id));
+        if (b.table > 0) return c.getString(b.division ? R.string.badge_div_table : R.string.badge_table, b.table);
+        return c.getString(string(c, "badge_" + b.id));
     }
 
     static String description(Context c, Badges.Badge b) {
-        return b.table > 0 ? c.getString(R.string.badge_table_desc, b.table) : c.getString(string(c, "badge_" + b.id + "_desc"));
+        if (b.table > 0) return c.getString(b.division ? R.string.badge_div_table_desc : R.string.badge_table_desc, b.table);
+        return c.getString(string(c, "badge_" + b.id + "_desc"));
     }
 
     private static int string(Context c, String name) {

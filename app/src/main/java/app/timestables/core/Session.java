@@ -14,9 +14,14 @@ import java.util.Set;
  * One short session: up to {@code size} cards. Cards she is still learning come first (missed ones,
  * and new ones waiting for their second go), then due reviews, oldest first, then new cards: at most
  * {@link #MAX_NEW} a session, none while {@link #LEARNING_LIMIT} cards are still being learned, and
- * within the daily cap. Any places left go to practice cards ({@link #isPractice}). A card and its
- * commuted sibling (7x8 / 8x7) are never in the same session, so the second isn't answered from
- * short-term memory (Anki's "bury siblings").
+ * within the daily cap. With division on, new cards alternate between times and division (which
+ * only start once their times fact is settled, {@link Division#ready}). Any places left go to
+ * practice cards ({@link #isPractice}). Cards of one fact family (7x8, 8x7, 56 ÷ 8, 56 ÷ 7) are
+ * never in the same session, so one isn't answered from the other in short-term memory (Anki's
+ * "bury siblings").
+ * A new division card is shown worked out first ({@link #needsIntro}); after that it can be Good at
+ * best. A remainder card has a new sum every time it comes up ({@link #question}).
+ *
  * A card rated Again comes back {@link #RELEARN_GAP} cards later, at most {@link #MAX_SHOWS} times,
  * after which it simply stays due for the next session. A card missed earlier the same day, in this
  * session or an earlier one, can be Good at best: right after seeing the answer isn't "easy".
@@ -51,6 +56,11 @@ public final class Session {
     private final Set<String> practice;
     /** What the session was made of, for the log. */
     private final String makeup;
+    /** New division cards already shown worked out in this session. */
+    private final Set<String> introduced = new HashSet<>();
+    private Random random;
+    private Question question;
+    private int lastRemainderSum;
     private int finished;
     private int answers;
     private boolean comeback;
@@ -82,6 +92,8 @@ public final class Session {
     public static Session plan(Deck deck, Srs srs, List<Card> active, int size, int newPerDay, long now,
                                Random random) {
         List<Card> picked = pick(deck, srs, active, size, newPerDay, now);
+        Set<String> taken = new HashSet<>();
+        for (Card c : picked) taken.add(c.family());
         int learning = 0, fresh = 0;
         for (Card c : picked) {
             if (c.state == Card.State.NEW) fresh++;
@@ -90,11 +102,9 @@ public final class Session {
         int due = picked.size() - learning - fresh;
         Set<String> practice = new HashSet<>();
         if (!picked.isEmpty() && picked.size() < size) {
-            Set<String> taken = new HashSet<>();
-            for (Card c : picked) taken.add(c.id());
             long today = srs.dayNumber(now);
             List<Card> candidates = new ArrayList<>();
-            for (Card c : active) if (c.state == Card.State.REVIEW && !taken.contains(c.id())) candidates.add(c);
+            for (Card c : active) if (c.state == Card.State.REVIEW && !taken.contains(c.family())) candidates.add(c);
             // Cards she hasn't answered today first: no point practising one she just reviewed.
             Comparator<Card> order = Comparator.comparing((Card c) -> srs.dayNumber(c.lastSeenAt) == today);
             for (Card c : leastEstablished(candidates, order, size - picked.size(), taken, random)) {
@@ -103,7 +113,9 @@ public final class Session {
             }
         }
         String makeup = learning + " learning, " + due + " due, " + fresh + " new, " + practice.size() + " practice";
-        return new Session(deck, srs, picked, false, practice, makeup);
+        Session session = new Session(deck, srs, picked, false, practice, makeup);
+        session.random = random;
+        return session;
     }
 
     /**
@@ -115,18 +127,20 @@ public final class Session {
         List<Card> seen = new ArrayList<>();
         for (Card c : active) if (c.state != Card.State.NEW) seen.add(c);
         List<Card> picked = leastEstablished(seen, (x, y) -> 0, size, new HashSet<>(), random);
-        return new Session(deck, srs, picked, true, new HashSet<>(), "bonus");
+        Session session = new Session(deck, srs, picked, true, new HashSet<>(), "bonus");
+        session.random = random;
+        return session;
     }
 
     /**
      * Up to {@code size} of {@code cards} for practice: sorted by {@code first}, then tricky first,
      * shortest interval, slowest recall; drawn at random from {@link #BONUS_POOL} times as many.
-     * Skips siblings of cards in {@code taken}, and adds the cards it picks to it.
+     * Skips cards whose family is in {@code taken} (fact families), and adds the ones it picks to it.
      */
     private static List<Card> leastEstablished(List<Card> cards, Comparator<Card> first, int size,
                                                Set<String> taken, Random random) {
         List<Card> sorted = new ArrayList<>();
-        for (Card c : cards) if (!taken.contains(c.siblingId())) sorted.add(c);
+        for (Card c : cards) if (!taken.contains(c.family())) sorted.add(c);
         Collections.sort(sorted, first
                 .thenComparing((Card c) -> !c.tricky)
                 .thenComparingInt(c -> c.intervalDays)
@@ -137,9 +151,9 @@ public final class Session {
         List<Card> picked = new ArrayList<>();
         for (Card c : pool) {
             if (picked.size() >= size) break;
-            if (taken.contains(c.siblingId())) continue;
+            if (taken.contains(c.family())) continue;
             picked.add(c);
-            taken.add(c.id());
+            taken.add(c.family());
         }
         return picked;
     }
@@ -154,11 +168,12 @@ public final class Session {
     static List<Card> pick(Deck deck, Srs srs, List<Card> active, int size, int newPerDay, long now) {
         List<Card> learning = new ArrayList<>();
         List<Card> due = new ArrayList<>();
-        List<Card> fresh = new ArrayList<>();
+        List<Card> freshTimes = new ArrayList<>();
+        List<Card> freshDivision = new ArrayList<>();
         int stillLearning = 0;
         for (Card c : active) {
             if (c.state == Card.State.NEW) {
-                fresh.add(c);
+                if (Division.ready(c, deck, active)) (c.kind == Card.Kind.TIMES ? freshTimes : freshDivision).add(c);
             } else if (c.state == Card.State.REVIEW) {
                 if (c.isDue(now)) due.add(c);
             } else {
@@ -175,18 +190,23 @@ public final class Session {
         Set<String> taken = new HashSet<>();
         for (Card c : needed) {
             if (picked.size() >= size) break;
-            if (taken.contains(c.siblingId())) continue;
+            if (taken.contains(c.family())) continue;
             picked.add(c);
-            taken.add(c.id());
+            taken.add(c.family());
         }
         int newSlots = stillLearning >= LEARNING_LIMIT ? 0 : Math.min(Math.min(size - picked.size(), MAX_NEW),
                 deck.newAllowedToday(srs.dayNumber(now), newPerDay));
-        for (Card c : fresh) {
-            if (newSlots <= 0) break;
-            if (taken.contains(c.siblingId())) continue;
+        // Times first, then division, taking turns, so neither waits for the other to run out.
+        int t = 0, d = 0;
+        boolean timesTurn = true;
+        while (newSlots > 0 && (t < freshTimes.size() || d < freshDivision.size())) {
+            boolean fromTimes = timesTurn ? t < freshTimes.size() : d >= freshDivision.size();
+            Card c = fromTimes ? freshTimes.get(t++) : freshDivision.get(d++);
+            if (taken.contains(c.family())) continue;
             picked.add(c);
-            taken.add(c.id());
+            taken.add(c.family());
             newSlots--;
+            timesTurn = !fromTimes;
         }
         return picked;
     }
@@ -220,6 +240,48 @@ public final class Session {
 
     public Card current() {
         return queue.isEmpty() ? null : queue.get(0);
+    }
+
+    /**
+     * What to ask for the current card: its fact, or for a remainder card a sum of its own, new each
+     * time the card comes up (and not the one just had or shown).
+     */
+    public Question question() {
+        Card card = current();
+        if (card == null) return null;
+        if (question == null || question.card != card) question = make(card);
+        return question;
+    }
+
+    private Question make(Card card) {
+        if (card.kind != Card.Kind.REMAINDER) return Question.of(card);
+        Question q = Division.remainderQuestion(card, deck, random, lastRemainderSum);
+        lastRemainderSum = q.left;
+        return q;
+    }
+
+    /**
+     * True for a new division card not yet shown worked out in this session: the screen shows it
+     * (7 × 8 = 56 turning into 56 ÷ 8 = 7, or a remainder sum with its groups) before asking.
+     * Asking it right after can't be "easy", so it is Good at best.
+     */
+    public boolean needsIntro(Card card) {
+        return card.kind != Card.Kind.TIMES && card.state == Card.State.NEW && !isPractice(card)
+                && !introduced.contains(card.id());
+    }
+
+    /** The worked example for {@link #needsIntro}: for a remainder card, a sum other than the one asked next. */
+    public Question intro(Card card) {
+        introduced.add(card.id());
+        if (card.kind != Card.Kind.REMAINDER) return Question.of(card);
+        Question example = Division.remainderQuestion(card, deck, random, -1);
+        // A small example (2 to 6 groups) with something left over, so it shows what a remainder is.
+        for (int i = 0; i < 40 && (example.remainder == 0 || example.value < 2 || example.value > 6); i++) {
+            example = Division.remainderQuestion(card, deck, random, example.left);
+        }
+        lastRemainderSum = example.left;
+        question = null;
+        return example;
     }
 
     public int planned() {
@@ -290,15 +352,20 @@ public final class Session {
         shows.put(card.id(), count);
         Boolean first = firstTry.get(card.id());
         if (first == null) firstTry.put(card.id(), rating != Rating.AGAIN);
-        // Missed earlier in this session or earlier today: getting it right now is good, but not "easy".
-        if (rating == Rating.EASY && (Boolean.FALSE.equals(first) || srs.missedToday(card, now))) rating = Rating.GOOD;
+        // Missed earlier in this session or earlier today, or just shown worked out: getting it right
+        // now is good, but not "easy".
+        if (rating == Rating.EASY && (Boolean.FALSE.equals(first) || srs.missedToday(card, now)
+                || introduced.contains(card.id()))) {
+            rating = Rating.GOOD;
+        }
         answers++;
+        question = null; // a remainder card coming back gets a new sum
 
         boolean again;
         if (practiceOnly) {
             again = rating == Rating.AGAIN; // the card and its schedule stay as they were
         } else {
-            deck.recordAnswer(rating, revealMs);
+            deck.recordAnswer(rating, card.asTimesMs(revealMs));
             boolean wasTricky = card.tricky;
             again = srs.answer(card, rating, now, revealMs);
             if (wasTricky && !card.tricky) comeback = true;

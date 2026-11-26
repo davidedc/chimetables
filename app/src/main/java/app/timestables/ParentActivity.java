@@ -131,6 +131,7 @@ public class ParentActivity extends Activity {
                         : getString(R.string.stats_riddles_locked)) + "\n"
                 + getString(R.string.stats_next_wake, store.nextWake() > 0
                         ? Alarms.formatDay(store.nextWake(), Lang.locale(this)) : getString(R.string.stats_none)));
+        if (!app.timestables.core.Division.OFF.equals(settings.division)) body(divisionStats());
         body(hardestCards());
         body(slowestCards());
 
@@ -180,6 +181,9 @@ public class ParentActivity extends Activity {
         }
         list.addView(grid);
         row(stepper(getString(R.string.multiply_up_to), settings.maxFactor, 10, 12, 2, v -> settings.maxFactor = v));
+
+        section(getString(R.string.parent_division));
+        divisionChoice();
 
         section(getString(R.string.parent_wake_times));
         weekPlans();
@@ -247,13 +251,13 @@ public class ParentActivity extends Activity {
     /** Slowest to recall on average: right but not yet automatic. */
     private String slowestCards() {
         List<app.timestables.core.Card> timed = new ArrayList<>();
-        for (app.timestables.core.Card c : store.activeCards()) if (c.revealMsAvg > 0) timed.add(c);
+        for (app.timestables.core.Card c : store.sessionCards()) if (c.revealMsAvg > 0) timed.add(c);
         if (timed.isEmpty()) return "";
         Collections.sort(timed, (a, b) -> Long.compare(b.revealMsAvg, a.revealMsAvg));
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < Math.min(6, timed.size()); i++) {
             app.timestables.core.Card c = timed.get(i);
-            sb.append(i == 0 ? "" : ", ").append(c.a).append("×").append(c.b).append(" (")
+            sb.append(i == 0 ? "" : ", ").append(c.label(getString(R.string.div_sign), getString(R.string.remainder_word))).append(" (")
                     .append(String.format(Lang.locale(this), getString(R.string.seconds), c.revealMsAvg / 1000.0)).append(")");
         }
         return getString(R.string.cards_slowest, sb);
@@ -261,14 +265,15 @@ public class ParentActivity extends Activity {
 
     private String hardestCards() {
         List<app.timestables.core.Card> seen = new ArrayList<>();
-        for (app.timestables.core.Card c : store.activeCards()) if (c.lapses > 0 || c.tricky) seen.add(c);
+        for (app.timestables.core.Card c : store.sessionCards()) if (c.lapses > 0 || c.tricky) seen.add(c);
         if (seen.isEmpty()) return getString(R.string.cards_no_forgotten);
         Collections.sort(seen, (a, b) -> a.lapses != b.lapses
                 ? Integer.compare(b.lapses, a.lapses) : Double.compare(a.ease, b.ease));
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < Math.min(6, seen.size()); i++) {
             app.timestables.core.Card c = seen.get(i);
-            sb.append(i == 0 ? "" : ", ").append(c.a).append("×").append(c.b).append(c.tricky ? " 💪" : "");
+            sb.append(i == 0 ? "" : ", ").append(c.label(getString(R.string.div_sign), getString(R.string.remainder_word)))
+                    .append(c.tricky ? " 💪" : "");
         }
         return getString(R.string.cards_trickiest, sb);
     }
@@ -293,6 +298,54 @@ public class ParentActivity extends Activity {
             AppLog.log(this, "parent PIN changed");
             toast(getString(R.string.pin_changed));
         });
+    }
+
+    // ---------------------------------------------------------------- division
+
+    /** Off, division facts, or facts and remainders; the one in use highlighted. */
+    private void divisionChoice() {
+        LinearLayout r = hbox();
+        String[] modes = {app.timestables.core.Division.OFF, app.timestables.core.Division.FACTS,
+            app.timestables.core.Division.REMAINDERS};
+        int[] names = {R.string.division_off, R.string.division_facts, R.string.division_remainders};
+        for (int i = 0; i < modes.length; i++) {
+            String mode = modes[i];
+            boolean on = mode.equals(settings.division);
+            Button b = Ui.button(this, getString(names[i]), on ? Ui.BOOK_PURPLE : Ui.FAINT, 16);
+            if (!on) b.setTextColor(Ui.INK);
+            b.setOnClickListener(v -> {
+                if (mode.equals(settings.division)) return;
+                settings.division = mode;
+                AppLog.log(this, "parent: division " + mode);
+                build();
+            });
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, Ui.dp(this, 48), 1f);
+            if (i > 0) p.setMarginStart(Ui.dp(this, 6));
+            r.addView(b, p);
+        }
+        row(r);
+        TextView note = Ui.text(this, 14, Ui.SOFT_INK, false);
+        note.setGravity(Gravity.START);
+        note.setText(R.string.division_note);
+        row(note);
+    }
+
+    /** "Division: 12 of 121 facts met, 3 mastered · remainders: 2, 5, 10" (the divisors started). */
+    private String divisionStats() {
+        int total = 0, met = 0, mastered = 0;
+        TreeSet<Integer> remainders = new TreeSet<>();
+        for (app.timestables.core.Card c : store.sessionCards()) {
+            if (c.kind == app.timestables.core.Card.Kind.DIVIDE) {
+                total++;
+                if (c.state != app.timestables.core.Card.State.NEW) met++;
+                if (c.isMastered()) mastered++;
+            } else if (c.kind == app.timestables.core.Card.Kind.REMAINDER && c.state != app.timestables.core.Card.State.NEW) {
+                remainders.add(c.b);
+            }
+        }
+        String started = remainders.toString().replaceAll("[\\[\\]]", "");
+        return getString(R.string.stats_division, met, total, mastered,
+                remainders.isEmpty() ? getString(R.string.stats_remainders_none) : started);
     }
 
     // ---------------------------------------------------------------- language

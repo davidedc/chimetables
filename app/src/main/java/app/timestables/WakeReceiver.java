@@ -47,7 +47,7 @@ public class WakeReceiver extends BroadcastReceiver {
         }
         if (session) {
             Settings s = store.settings();
-            if (Session.nothingToDo(store.deck(), store.srs(), store.activeCards(), s.newPerDay, now)) {
+            if (Session.nothingToDo(store.deck(), store.srs(), store.sessionCards(), s.newPerDay, now)) {
                 AppLog.log(context, "nothing due: staying asleep");
                 return;
             }

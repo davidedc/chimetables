@@ -43,4 +43,20 @@ sync_time() {
     echo "clock synced from Mac: device was ${before}ms off, now ${after}ms"
 }
 
+# Copies of her progress and settings (and any older copies an update kept) into logs/backup-<stamp>/.
+# The app's own files can't be read over adb, so the app copies them out first (BACKUP); versions
+# before that command just say so.
+pull_backup() {
+    local out stamp
+    out="$(app_cmd BACKUP 2>/dev/null || true)"
+    case "$out" in
+        "backup in "*) ;;
+        *) echo "no progress backup: ${out:-no answer} (app too old for BACKUP?)"; return 0 ;;
+    esac
+    stamp="$(date +%Y%m%d-%H%M%S)"
+    mkdir -p "$ROOT/logs"
+    adb pull "/sdcard/Android/data/$PKG/files/backup" "$ROOT/logs/backup-$stamp" >/dev/null \
+        && echo "Saved logs/backup-$stamp/ ($(ls "$ROOT/logs/backup-$stamp" | tr '\n' ' '))"
+}
+
 die() { echo "ERROR: $*" >&2; exit 1; }

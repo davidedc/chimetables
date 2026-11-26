@@ -18,6 +18,7 @@ import java.util.TreeSet;
 /**
  * The times-table grid, one square per fact (row × column), coloured by how well she knows it:
  * not met yet, learning, knows it, mastered (gold). Squares for facts she has met show the answer.
+ * The division map is the same grid read the other way: row 7, column 8 is 56 ÷ 7 = 8, showing 56.
  */
 final class TablesMapView extends View {
     static final int[] COLORS = {
@@ -32,6 +33,8 @@ final class TablesMapView extends View {
     private List<Integer> factors = new java.util.ArrayList<>();
     private Set<Integer> tables = new TreeSet<>();
     private Map<String, Card> cards = new java.util.HashMap<>();
+    private boolean division;
+    private String corner = "×";
 
     TablesMapView(Context c) {
         super(c);
@@ -41,6 +44,14 @@ final class TablesMapView extends View {
         label.setColor(Ui.SOFT_INK);
         number.setTextAlign(Paint.Align.CENTER);
         number.setColor(Ui.INK);
+    }
+
+    /** The division map: rows are what is divided by, columns the answers; {@code sign} in the corner. */
+    void bindDivision(Set<Integer> tables, int maxFactor, Map<String, Card> cards, String sign) {
+        bind(tables, maxFactor, cards);
+        division = true;
+        corner = sign;
+        invalidate();
     }
 
     void bind(Set<Integer> tables, int maxFactor, Map<String, Card> cards) {
@@ -75,7 +86,7 @@ final class TablesMapView extends View {
         label.setTextSize(size * 0.42f);
         number.setTextSize(size * 0.36f);
         float labelY = size / 2 - (label.descent() + label.ascent()) / 2;
-        canvas.drawText("×", size / 2, labelY, label);
+        canvas.drawText(corner, size / 2, labelY, label);
         for (int i = 0; i < n; i++) {
             String f = String.valueOf(factors.get(i));
             canvas.drawText(f, (i + 1.5f) * size, labelY, label);
@@ -85,7 +96,7 @@ final class TablesMapView extends View {
             for (int c = 0; c < n; c++) {
                 int a = factors.get(r), b = factors.get(c);
                 if (!tables.contains(a) && !tables.contains(b)) continue;
-                Card card = cards.get(Card.id(a, b));
+                Card card = cards.get(division ? Card.divideId(b, a) : Card.id(a, b));
                 int lvl = level(card);
                 cell.setColor(COLORS[lvl]);
                 float x = (c + 1) * size, y = (r + 1) * size;

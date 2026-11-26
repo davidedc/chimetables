@@ -93,6 +93,40 @@ public final class Deck {
         return result;
     }
 
+    /**
+     * Every card for a session: the times cards ({@link #active}) and, with division on, each times
+     * pair's division card and each selected table's remainder card. Table by table in introduction
+     * order (×2, ÷2, remainders by 2, ×10, ÷10, …), so new division cards come in the same order as
+     * the tables did. Whether a new one may start yet is {@link Division#ready}.
+     */
+    public List<Card> activeWithDivision(Set<Integer> tables, int maxFactor, String division) {
+        boolean facts = Division.FACTS.equals(division) || Division.REMAINDERS.equals(division);
+        if (!facts) return active(tables, maxFactor);
+        boolean remainders = Division.REMAINDERS.equals(division);
+        List<Card> result = new ArrayList<>();
+        List<int[]> pairs = pairs(tables, maxFactor);
+        int i = 0;
+        while (i < pairs.size()) {
+            int group = groupTable(pairs.get(i), tables);
+            int end = i;
+            while (end < pairs.size() && groupTable(pairs.get(end), tables) == group) end++;
+            for (int k = i; k < end; k++) result.add(card(Card.Kind.TIMES, pairs.get(k)[0], pairs.get(k)[1]));
+            for (int k = i; k < end; k++) result.add(card(Card.Kind.DIVIDE, pairs.get(k)[0], pairs.get(k)[1]));
+            if (remainders && group >= MIN_FACTOR) result.add(card(Card.Kind.REMAINDER, 0, group));
+            i = end;
+        }
+        return result;
+    }
+
+    /** The card, created (NEW) if she hasn't had it yet. */
+    private Card card(Card.Kind kind, int a, int b) {
+        Card c = new Card(kind, a, b);
+        Card have = cards.get(c.id());
+        if (have != null) return have;
+        cards.put(c.id(), c);
+        return c;
+    }
+
     static List<int[]> pairs(Set<Integer> tables, int maxFactor) {
         Set<Integer> factors = new TreeSet<>(tables);
         for (int f = MIN_FACTOR; f <= maxFactor; f++) factors.add(f);

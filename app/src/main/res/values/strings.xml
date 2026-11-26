@@ -51,6 +51,37 @@
         <item quantity="one">🔥 %d day in a row!</item>
         <item quantity="other">🔥 %d days in a row!</item>
     </plurals>
+    <!-- Division. The sign between the numbers: "56 ÷ 8" (Dutch schools write "56 : 8"). -->
+    <string name="div_sign">÷</string>
+    <!-- Between groups and remainder on screen: "6 r 3". The key is always "r". -->
+    <string name="remainder_word">r</string>
+    <string name="remainder_hint">Type r before what\'s left over</string>
+    <!-- Under "7 × 8 = 56" turning into "56 ÷ 8 = 7", the first time a division fact comes up -->
+    <string name="intro_divide">Times tables work backwards too!</string>
+    <!-- Under a first sum with a remainder, its dots in rows: groups, divisor, left over -->
+    <string name="intro_remainder">%1$d groups of %2$d fit, and %3$d left over: the remainder.</string>
+    <!-- A wrong division answer, then (bold, next line) the times fact behind it -->
+    <string name="wrong_div_think">Not %s — think multiplication:</string>
+    <string name="div_family">%1$d × %2$d = %3$d, so %3$d %4$s %1$d = %2$d</string>
+    <!-- A wrong division answer with a quick way for its divisor; the numbers follow in bold ("72 → 36 → 18") -->
+    <string name="wrong_div_trick">Not %1$s — %2$s</string>
+    <string name="div_trick_2">take half</string>
+    <string name="div_trick_4">half, then half again</string>
+    <string name="div_trick_8">half, half and half again</string>
+    <string name="div_trick_5">double it, then drop the 0</string>
+    <string name="div_trick_6">half, then divide by 3</string>
+    <string name="div_trick_9">the tens digit, plus 1</string>
+    <string name="div_trick_10">drop the 0</string>
+    <string name="div_trick_11">the digit that repeats</string>
+    <!-- A wrong remainder answer: what she typed, the divisor -->
+    <string name="rem_too_much_left">Not %1$s — too many left over!</string>
+    <string name="rem_too_many">Not %1$s — too many %2$ds!</string>
+    <string name="rem_too_few">Not %1$s — another %2$d fits!</string>
+    <string name="rem_no_remainder">Not %1$s — some are left over!</string>
+    <string name="rem_wrong_remainder">Not %1$s — check what\'s left!</string>
+    <!-- Then, in bold: groups × divisor = taken, and sum − taken = left over -->
+    <string name="rem_work">%1$d × %2$d = %3$d, and %4$d − %3$d = %5$d</string>
+    <string name="rem_work_exact">%1$d × %2$d = %3$d: nothing left over</string>
     <string name="bye">Bye bye 👋</string>
     <string name="next">Next ➜</string>
 
@@ -129,6 +160,13 @@
     <string name="map_know">Know it</string>
     <string name="map_mastered">Mastered</string>
     <string name="map_note">Every fact you\'ve met shows its answer. Facts turn gold once you\'ve known them for 3 weeks.</string>
+    <string name="map_division_title">Division map</string>
+    <string name="map_division_note">Row 7, column 8 shows 56: 56 ÷ 7 = 8. Facts turn gold once you\'ve known them for 3 weeks.</string>
+    <string name="map_remainders">Remainders</string>
+    <string name="badges_div_tables">Division masters</string>
+    <!-- A divisor, short, in the book's medal chips: "÷7" -->
+    <string name="div_table_short">÷%d</string>
+    <string name="badges_div_note">Master every fact that divides by a number to win its medal.</string>
     <string name="riddles_none">No riddles yet</string>
     <string name="riddles_how">Your first play of the day brings a new riddle.</string>
     <string name="riddles_of">Riddle %1$d of %2$d</string>
@@ -179,6 +217,12 @@
     <string name="badge_half_way_desc">Half of your cards mastered</string>
     <string name="badge_champion">Times tables champion</string>
     <string name="badge_champion_desc">Every card mastered</string>
+    <string name="badge_first_division">Divider</string>
+    <string name="badge_first_division_desc">Your first division fact</string>
+    <string name="badge_first_remainder">Leftovers</string>
+    <string name="badge_first_remainder_desc">Your first sum with a remainder</string>
+    <string name="badge_div_table">÷%d master</string>
+    <string name="badge_div_table_desc">Mastered dividing by %d</string>
     <string name="badge_table">%d× master</string>
     <string name="badge_table_desc">Mastered the %d times table</string>
 
@@ -237,6 +281,13 @@
     <string name="test_beep">Test beep</string>
     <string name="brightness">Brightness</string>
     <string name="parent_language">Language</string>
+    <string name="parent_division">Division</string>
+    <string name="division_off">Off</string>
+    <string name="division_facts">Facts</string>
+    <string name="division_remainders">+ Remainders</string>
+    <string name="division_note">A division fact starts once its times fact is known; remainders once the division facts are.</string>
+    <string name="stats_division">Division: %1$d of %2$d facts met, %3$d mastered · remainders by: %4$s</string>
+    <string name="stats_remainders_none">not yet</string>
     <string name="parent_tools">Tools</string>
     <string name="test_wake">Test wake-up in 1 minute</string>
     <string name="test_wake_toast">Turn the screen off and wait a minute</string>

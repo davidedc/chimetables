@@ -10,17 +10,25 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
 
-/** JSON (de)serialisation of {@link Deck} and {@link Settings}. Unknown or missing fields fall back to defaults. */
+/**
+ * JSON (de)serialisation of {@link Deck} and {@link Settings}. Unknown or missing fields fall back to
+ * defaults. Division cards are kept in their own list, "divCards", which a version without division
+ * simply doesn't read: going back to it keeps every times card.
+ */
 public final class Json {
-    private static final int VERSION = 1;
+    /** 2: division cards ("divCards"). */
+    public static final int VERSION = 2;
 
     private Json() {}
 
     public static String deckToJson(Deck deck) {
         try {
             JSONArray cards = new JSONArray();
+            JSONArray divCards = new JSONArray();
             for (Card c : deck.cards.values()) {
-                cards.put(new JSONObject()
+                JSONObject o = new JSONObject();
+                if (c.kind != Card.Kind.TIMES) o.put("kind", c.kind.name());
+                (c.kind == Card.Kind.TIMES ? cards : divCards).put(o
                         .put("a", c.a).put("b", c.b)
                         .put("state", c.state.name())
                         .put("ease", c.ease)
@@ -66,6 +74,7 @@ public final class Json {
                     .put("unlockSeen", deck.unlockSeen)
                     .put("riddles", riddles)
                     .put("cards", cards)
+                    .put("divCards", divCards)
                     .toString(1);
         } catch (JSONException e) {
             throw new IllegalStateException(e);
@@ -112,10 +121,20 @@ public final class Json {
                 deck.badges.put(key, badges.getLong(key));
             }
         }
-        JSONArray cards = root.optJSONArray("cards");
+        readCards(root.optJSONArray("cards"), deck);
+        readCards(root.optJSONArray("divCards"), deck);
+        return deck;
+    }
+
+    /** The file's format version (1 before division cards). */
+    public static int deckVersion(String text) throws JSONException {
+        return new JSONObject(text).optInt("version", 1);
+    }
+
+    private static void readCards(JSONArray cards, Deck deck) throws JSONException {
         for (int i = 0; cards != null && i < cards.length(); i++) {
             JSONObject o = cards.getJSONObject(i);
-            Card c = new Card(o.getInt("a"), o.getInt("b"));
+            Card c = new Card(Card.Kind.valueOf(o.optString("kind", Card.Kind.TIMES.name())), o.getInt("a"), o.getInt("b"));
             c.state = Card.State.valueOf(o.optString("state", "NEW"));
             c.ease = o.optDouble("ease", Srs.START_EASE);
             c.intervalDays = o.optInt("ivl");
@@ -131,7 +150,6 @@ public final class Json {
             c.revealMsAvg = o.optLong("revealMs");
             deck.cards.put(c.id(), c);
         }
-        return deck;
     }
 
     public static String settingsToJson(Settings s) {
@@ -141,6 +159,7 @@ public final class Json {
                     .put("tables", new JSONArray(s.tables))
                     .put("maxFactor", s.maxFactor)
                     .put("language", s.language)
+                    .put("division", s.division)
                     .put("week", s.week)
                     .put(Settings.SCHOOL, planToJson(s.school))
                     .put(Settings.HOLIDAY, planToJson(s.holiday))
@@ -172,6 +191,13 @@ public final class Json {
         }
         s.maxFactor = o.optInt("maxFactor", s.maxFactor);
         s.language = o.optString("language", s.language);
+        if (o.has("division")) {
+            String d = o.getString("division");
+            if (!Division.OFF.equals(d) && !Division.FACTS.equals(d) && !Division.REMAINDERS.equals(d)) {
+                throw new JSONException("division must be \"off\", \"facts\" or \"remainders\"");
+            }
+            s.division = d;
+        }
         if (o.has("week")) {
             String week = o.getString("week");
             if (!Settings.SCHOOL.equals(week) && !Settings.HOLIDAY.equals(week)) {

@@ -41,6 +41,11 @@ Q: Wat heeft een tong, maar kan niet praten?
 A: Een schoen!
 L: 1
 
+Q: 100 kinderen gaan op schoolreis. In een bus passen 52 kinderen. Hoeveel bussen zijn er nodig?
+A: 2 bussen
+F: 100 : 52 = 1 rest 48. Die 48 kinderen moeten ook mee, dus je hebt 2 bussen nodig.
+L: 2
+
 Q: Vermenigvuldig alle cijfers op het toetsenbordje van dit spel met elkaar. Wat komt eruit?
 A: 0
 F: Er staat ook een 0 op, en alles keer 0 is 0.
@@ -74,6 +79,12 @@ A: 24
 F: Getallen die in de tafel van 3 en in die van 4 zitten, kun je allemaal door 12 delen: 12, 24, 36…
 L: 1
 
+Q: 45 eieren gaan in doosjes van 6. Hoeveel doosjes worden helemaal vol?
+A: 7 doosjes
+(en 3 eieren over)
+F: 45 : 6 = 7 rest 3. Met 3 eieren krijg je geen doosje vol, dus het blijft 7.
+L: 2
+
 Q: Wat is van jou, maar gebruiken anderen veel vaker dan jij?
 A: Je naam.
 L: 2
@@ -103,6 +114,11 @@ L: 1
 
 Q: Wat is het eind van alles?
 A: De letter s!
+L: 1
+
+Q: In een stal staan paarden. Samen hebben ze 36 poten. Hoeveel paarden staan er?
+A: 9
+F: 36 : 4 = 9, want 9 × 4 = 36.
 L: 1
 
 Q: Ik heb een mond, maar ik zeg nooit iets. Ik heb een bed, maar ik slaap er nooit in. Wat ben ik?
@@ -138,6 +154,11 @@ A: Tweede!
 F: Je hebt de tweede plek overgenomen. Wie eerste ligt, is nog steeds voor je.
 L: 1
 
+Q: Ik heb meer dan 10 maar minder dan 100 snoepjes. Verdeel ik ze over 3, 4 of 5 vrienden, dan blijft er steeds precies 1 over. Hoeveel snoepjes heb ik?
+A: 61
+F: 60 kun je precies delen door 3, 4 en 5. Dus bij 60 + 1 = 61 blijft er steeds 1 over.
+L: 3
+
 Q: Wat vult een kamer, maar neemt geen ruimte in?
 A: Licht.
 L: 2
@@ -167,6 +188,11 @@ L: 2
 Q: Welk woord schrijf je altijd fout?
 A: "Fout"!
 L: 2
+
+Q: Wat is groter: 48 : 6 of 48 : 8?
+A: 48 : 6 = 8
+F: Verdeel je 48 over minder kinderen, dan krijgt iedereen meer: 48 : 8 is maar 6.
+L: 1
 
 Q: Wat begint met een t, eindigt met een t en zit vol t?
 A: Een theepot!
@@ -203,6 +229,11 @@ Q: Wat heeft een hoed en een voet, maar geen hoofd en geen schoenen?
 A: Een paddenstoel!
 L: 2
 
+Q: Ik ben een getal. Deel je mij door 7, dan krijg je 6 en blijven er 3 over. Wie ben ik?
+A: 45
+F: 6 × 7 = 42, en 42 + 3 = 45.
+L: 2
+
 Q: Daan is 4, en zijn zus is 3 keer zo oud. Als Daan 12 is, hoe oud is zijn zus dan?
 A: 20, niet 36!
 F: Ze is nu 12, dus 8 jaar ouder dan Daan. En 8 jaar ouder blijft ze altijd.
@@ -234,6 +265,11 @@ Q: Hoe vaak schrijf je het cijfer 7 als je alle getallen van 1 tot en met 100 op
 A: 20
 F: 10 keer bij de eenheden (7, 17, 27 … 97) en 10 keer bij de tientallen (70 tot en met 79). In 77 zitten er twee!
 L: 2
+
+Q: 8 vrienden delen 3 pizza's. Elke pizza is in 8 punten gesneden. Hoeveel punten krijgt ieder?
+A: 3
+F: 3 × 8 = 24 punten, en 24 : 8 = 3.
+L: 1
 
 Q: Welk dier is het sterkst?
 A: De slak!
@@ -270,6 +306,11 @@ Q: Geef me eten en ik groei. Geef me drinken en ik ga uit. Wat ben ik?
 A: Vuur.
 L: 2
 
+Q: Hoeveel is 1000 : 10 : 10 : 10?
+A: 1
+F: Bij elke : 10 gaat er een nul af: 1000 → 100 → 10 → 1.
+L: 1
+
 Q: Wat zie je één keer in een minuut, twee keer in een moment, maar nooit in duizend jaar?
 A: De letter m!
 L: 3
@@ -302,6 +343,11 @@ Q: Wat is sneller: warmte of kou?
 A: Warmte, want kou kun je vatten!
 F: Als je verkouden wordt, zeg je: ik heb kou gevat.
 L: 3
+
+Q: Neem de helft van 96, daarvan weer de helft, en daarvan nog eens de helft. Door welk getal heb je 96 gedeeld, en wat krijg je?
+A: Door 8, en je krijgt 12.
+F: 96 → 48 → 24 → 12. Drie keer halveren is hetzelfde als delen door 8: 96 : 8 = 12.
+L: 2
 
 Q: Welke boom heeft geen bladeren?
 A: Een stamboom!
@@ -337,6 +383,11 @@ A: 63
 F: 6 is het dubbele van 3, en 6 + 3 = 9. 63 is ook 7 × 9.
 L: 2
 
+Q: Een week heeft 7 dagen. Hoeveel hele weken zitten er in 50 dagen, en hoeveel dagen blijven er over?
+A: 7 weken en 1 dag
+F: 50 : 7 = 7 rest 1.
+L: 2
+
 Q: Wat moet je eerst breken voordat je het kunt gebruiken?
 A: Een ei.
 L: 1
@@ -369,6 +420,11 @@ Q: Ik ben een cijfer. Zet je me op mijn kop, dan word ik 3 meer. Wie ben ik?
 A: 6
 F: Op zijn kop is een 6 een 9, en 6 + 3 = 9.
 L: 1
+
+Q: 24 kinderen maken teams die allemaal even groot zijn, en niemand blijft over. Hoeveel kinderen kunnen er in een team (meer dan 1)?
+A: 2, 3, 4, 6, 8 of 12
+F: Dat zijn de getallen waar je 24 precies door kunt delen (behalve 1 en 24).
+L: 3
 
 Q: Wat loopt helemaal om de tuin heen, zonder te bewegen?
 A: Een hek.
@@ -404,6 +460,11 @@ A: Kort!
 F: Kort + er = korter.
 L: 2
 
+Q: Hoe vaak passen 5 minuten in een uur?
+A: 12 keer
+F: 60 : 5 = 12. Kijk maar naar de 12 getallen op de klok!
+L: 1
+
 Q: Welke planeet draagt ringen, maar heeft geen vingers?
 A: Saturnus!
 F: Om Saturnus draaien ringen van ijs en steen.
@@ -436,6 +497,11 @@ Q: Hoeveel vierkanten zitten er in een vierkant van 3 bij 3 hokjes?
 A: 14
 F: 9 kleine vierkanten, 4 middelgrote (2 bij 2) en 1 grote: 9 + 4 + 1 = 14.
 L: 3
+
+Q: 9 : 9, 7 : 7 en 12 : 12 geven allemaal hetzelfde antwoord. Welk antwoord?
+A: 1
+F: Verdeel je 9 dingen over 9 groepjes, dan krijgt elk groepje er precies 1.
+L: 1
 
 Q: Wat is altijd vóór je, maar kun je toch niet zien?
 A: De toekomst.
@@ -471,6 +537,12 @@ L: 3
 Q: Je kunt mij precies delen door 5 én door 6, en ik zit tussen 70 en 100. Wie ben ik?
 A: 90
 F: Zulke getallen kun je allemaal door 30 delen: 30, 60, 90…
+L: 2
+
+Q: 63 : 9 = 7.
+Hoeveel is dan 630 : 9?
+A: 70
+F: Tien keer zoveel om te verdelen, dus tien keer zoveel voor ieder.
 L: 2
 
 Q: Een driehoek, een vierkant en een vijfhoek: hoeveel hoeken hebben ze samen?

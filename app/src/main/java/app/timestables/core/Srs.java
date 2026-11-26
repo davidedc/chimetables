@@ -28,7 +28,8 @@ import java.util.Random;
  * Every review interval grows by at least a day, is capped at 60 days (14 for tricky cards), and
  * from 7 days on gets ±5% fuzz so cards learned together drift apart. Day intervals fall due at
  * local midnight, so a card is ready at the first session of its day. A card forgotten 4 times
- * becomes "tricky" until it is remembered again at its 14-day cap.
+ * becomes "tricky" until it is remembered again at its 14-day cap. Division cards get more time
+ * before a reveal counts as slow ({@link Card#asTimesMs}).
  */
 public final class Srs {
     public enum Grade { AGAIN, HARD, GOOD, EASY }
@@ -96,7 +97,7 @@ public final class Srs {
         if (revealMs > 0 && revealMs <= DISTRACTED_REVEAL_MS) {
             card.revealMsAvg = card.revealMsAvg == 0 ? revealMs : (card.revealMsAvg * 2 + revealMs) / 3;
         }
-        Grade grade = grade(rating, revealMs);
+        Grade grade = grade(rating, card.asTimesMs(revealMs));
 
         switch (card.state) {
             case NEW:

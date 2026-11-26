@@ -12,17 +12,20 @@ public final class Badges {
     public static final class Badge {
         public final String id;
         public final String emoji;
-        /** For a table badge ("7× master"), the table; 0 for the fixed badges. */
+        /** For a table badge ("7× master", "÷7 master"), the table; 0 for the fixed badges. */
         public final int table;
+        /** A division badge: shown only with division on. */
+        public final boolean division;
 
-        Badge(String id, String emoji, int table) {
+        Badge(String id, String emoji, int table, boolean division) {
             this.id = id;
             this.emoji = emoji;
             this.table = table;
+            this.division = division;
         }
 
         Badge(String id, String emoji) {
-            this(id, emoji, 0);
+            this(id, emoji, 0, false);
         }
 
         @Override
@@ -49,6 +52,8 @@ public final class Badges {
             new Badge("full_house", "🏠"),
             new Badge("speedy", "⚡"),
             new Badge("comeback", "💪"),
+            new Badge("first_division", "➗", 0, true),
+            new Badge("first_remainder", "🍪", 0, true),
             new Badge("answers_100", "💯"),
             new Badge("answers_500", "🎖️"),
             new Badge("answers_1000", "👑"),
@@ -58,14 +63,31 @@ public final class Badges {
     private Badges() {}
 
     public static Badge table(int t) {
-        return new Badge("table_" + t, "🏅", t);
+        return new Badge("table_" + t, "🏅", t, false);
+    }
+
+    /** "÷7 master": every division fact with divisor 7 mastered. */
+    public static Badge divisionTable(int t) {
+        return new Badge("div_" + t, "🏅", t, true);
     }
 
     /** Looks up any badge by id, including table badges. */
     public static Badge byId(String id) {
         for (Badge b : FIXED) if (b.id.equals(id)) return b;
         if (id.startsWith("table_")) return table(Integer.parseInt(id.substring(6)));
+        if (id.startsWith("div_")) return divisionTable(Integer.parseInt(id.substring(4)));
         return null;
+    }
+
+    /** The fixed badges there are to find with these settings (the division ones only with division on). */
+    public static List<Badge> fixed(Settings settings) {
+        List<Badge> out = new ArrayList<>();
+        boolean division = !Division.OFF.equals(settings.division);
+        boolean remainders = Division.REMAINDERS.equals(settings.division);
+        for (Badge b : FIXED) {
+            if (b.id.equals("first_remainder") ? remainders : !b.division || division) out.add(b);
+        }
+        return out;
     }
 
     /** Facts about the session that just ended, for the per-session badges. */
@@ -123,6 +145,35 @@ public final class Badges {
             if (all && !have.containsKey(b.id)) {
                 have.put(b.id, now);
                 earned.add(b);
+            }
+        }
+
+        if (!Division.OFF.equals(settings.division)) {
+            List<Card> division = new ArrayList<>();
+            for (Card c : deck.activeWithDivision(settings.tables, settings.maxFactor, settings.division)) {
+                if (c.kind != Card.Kind.TIMES) division.add(c);
+            }
+            boolean anyDivide = false, anyRemainder = false;
+            for (Card c : division) {
+                if (c.correct == 0) continue;
+                if (c.kind == Card.Kind.DIVIDE) anyDivide = true;
+                else anyRemainder = true;
+            }
+            award(earned, have, "first_division", anyDivide, now);
+            award(earned, have, "first_remainder", anyRemainder, now);
+            for (int t : settings.tables) {
+                int n = 0;
+                boolean all = true;
+                for (Card c : division) {
+                    if (c.kind != Card.Kind.DIVIDE || c.b != t) continue;
+                    n++;
+                    all &= c.isMastered();
+                }
+                Badge b = divisionTable(t);
+                if (n > 0 && all && !have.containsKey(b.id)) {
+                    have.put(b.id, now);
+                    earned.add(b);
+                }
             }
         }
         return earned;

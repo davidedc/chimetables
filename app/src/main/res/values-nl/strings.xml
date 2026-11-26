@@ -41,6 +41,29 @@
         <item quantity="one">🔥 %d dag op rij!</item>
         <item quantity="other">🔥 %d dagen op rij!</item>
     </plurals>
+    <string name="div_sign">:</string>
+    <string name="remainder_word">rest</string>
+    <string name="remainder_hint">Typ r vóór wat er overblijft</string>
+    <string name="intro_divide">Een keersom werkt ook andersom!</string>
+    <string name="intro_remainder">Er passen %1$d groepjes van %2$d in, met %3$d over: de rest.</string>
+    <string name="wrong_div_think">Niet %s — denk aan de keersom:</string>
+    <string name="div_family">%1$d × %2$d = %3$d, dus %3$d %4$s %1$d = %2$d</string>
+    <string name="wrong_div_trick">Niet %1$s — %2$s</string>
+    <string name="div_trick_2">neem de helft</string>
+    <string name="div_trick_4">2 keer halveren</string>
+    <string name="div_trick_8">3 keer halveren</string>
+    <string name="div_trick_5">verdubbel, dan de 0 eraf</string>
+    <string name="div_trick_6">de helft, dan : 3</string>
+    <string name="div_trick_9">de tientallen plus 1</string>
+    <string name="div_trick_10">haal de 0 weg</string>
+    <string name="div_trick_11">het cijfer dat er 2× staat</string>
+    <string name="rem_too_much_left">Niet %1$s — te veel over!</string>
+    <string name="rem_too_many">Niet %1$s — te veel keer %2$d!</string>
+    <string name="rem_too_few">Niet %1$s — er past nog een %2$d!</string>
+    <string name="rem_no_remainder">Niet %1$s — er blijft iets over!</string>
+    <string name="rem_wrong_remainder">Niet %1$s — tel wat er over is!</string>
+    <string name="rem_work">%1$d × %2$d = %3$d, en %4$d − %3$d = %5$d</string>
+    <string name="rem_work_exact">%1$d × %2$d = %3$d: er blijft niets over</string>
     <string name="bye">Doei 👋</string>
     <string name="next">Verder ➜</string>
 
@@ -114,6 +137,12 @@
     <string name="map_know">Ken ik</string>
     <string name="map_mastered">Onder de knie</string>
     <string name="map_note">Bij elke som die je al hebt gehad, zie je het antwoord. Ken je een som 3 weken lang, dan wordt hij goud.</string>
+    <string name="map_division_title">Deelkaart</string>
+    <string name="map_division_note">In rij 7, kolom 8 staat 56: 56 : 7 = 8. Ken je een som 3 weken lang, dan wordt hij goud.</string>
+    <string name="map_remainders">Delen met rest</string>
+    <string name="badges_div_tables">Deelmeesters</string>
+    <string name="div_table_short">:%d</string>
+    <string name="badges_div_note">Ken je alle deelsommen door een getal heel goed? Dan win je de medaille.</string>
     <string name="riddles_none">Nog geen raadsels</string>
     <string name="riddles_how">Bij je eerste spelletje van de dag krijg je een nieuw raadsel.</string>
     <string name="riddles_of">Raadsel %1$d van %2$d</string>
@@ -163,6 +192,12 @@
     <string name="badge_half_way_desc">De helft van je kaarten onder de knie</string>
     <string name="badge_champion">Tafelkampioen</string>
     <string name="badge_champion_desc">Alle kaarten onder de knie</string>
+    <string name="badge_first_division">Deler</string>
+    <string name="badge_first_division_desc">Je eerste deelsom goed</string>
+    <string name="badge_first_remainder">Restjes</string>
+    <string name="badge_first_remainder_desc">Je eerste som met rest goed</string>
+    <string name="badge_div_table">Deelmeester van de %d</string>
+    <string name="badge_div_table_desc">Delen door %d helemaal onder de knie</string>
     <string name="badge_table">Meester van de %d</string>
     <string name="badge_table_desc">De tafel van %d helemaal onder de knie</string>
 
@@ -220,6 +255,13 @@
     <string name="test_beep">Piepje testen</string>
     <string name="brightness">Helderheid</string>
     <string name="parent_language">Taal</string>
+    <string name="parent_division">Delen</string>
+    <string name="division_off">Uit</string>
+    <string name="division_facts">Zonder rest</string>
+    <string name="division_remainders">Ook met rest</string>
+    <string name="division_note">Een deelsom komt pas als de keersom erin zit; delen met rest pas als de deelsommen erin zitten.</string>
+    <string name="stats_division">Delen: %1$d van %2$d sommen gezien, %3$d onder de knie · met rest door: %4$s</string>
+    <string name="stats_remainders_none">nog geen</string>
     <string name="parent_tools">Extra</string>
     <string name="test_wake">Test-wekmoment over 1 minuut</string>
     <string name="test_wake_toast">Zet het scherm uit en wacht een minuut</string>

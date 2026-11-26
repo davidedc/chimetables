@@ -219,12 +219,12 @@ final class RiddleCardView extends FrameLayout {
     }
 
     /**
-     * Non-breaking spaces around + × = − → so "4 + 7" never wraps onto two lines, and a break point
+     * Non-breaking spaces around + × ÷ : = − → so "4 + 7" never wraps onto two lines, and a break point
      * (zero-width space) after the hyphens inside a word: Android won't break "noughts-and-crosses"
      * there by itself, and splits it anywhere instead.
      */
     static String keepSumsTogether(String text) {
-        return text.replaceAll(" ([+×=−→]) ", "\u00A0$1\u00A0").replaceAll("(?<=\\p{L})-(?=\\p{L})", "-\u200B");
+        return text.replaceAll(" ([+×÷:=−→]) ", "\u00A0$1\u00A0").replaceAll("(?<=\\p{L})-(?=\\p{L})", "-\u200B");
     }
 
     /** Binds the last card {@link #bind} was given again, e.g. after the layout audit tried others on it. */

@@ -34,8 +34,11 @@ import java.util.List;
  *   SANDBOX --ez on true|false [--es progress file.json] [--ez force true] [--ez keep true]
  *                                          a throwaway copy on screen (see Store); ends at screen off,
  *                                          unless keep (screen tours), after 20 min, or at a real call
- *   AUDIT | AUDIT_RIDDLES | AUDIT_PHRASES  text that doesn't fit: on screen now, every riddle on the
- *                                          riddle cards showing, every sticker phrase on a done screen
+ *   AUDIT | AUDIT_RIDDLES | AUDIT_PHRASES | AUDIT_FEEDBACK   text that doesn't fit: on screen now,
+ *                                          every riddle on the riddle cards showing, every sticker phrase
+ *                                          on a done screen, every wrong-answer explanation on a question
+ *   BACKUP                                 copies progress and settings (and older copies kept by an
+ *                                          update) to files/backup/ in the external dir, for adb pull
  *   SCHEDULE | BEEP | RESET_PROGRESS
  * </pre>
  */
@@ -136,11 +139,18 @@ public class CommandReceiver extends BroadcastReceiver {
                 return audit(LayoutAudit.screen());
             case "AUDIT_RIDDLES":
                 return audit(LayoutAudit.riddles());
+            case "AUDIT_FEEDBACK": {
+                android.app.Activity a = LayoutAudit.current();
+                if (!(a instanceof KioskActivity)) return "ERROR needs the kiosk's question or feedback screen";
+                return audit(((KioskActivity) a).auditFeedback());
+            }
             case "AUDIT_PHRASES": {
                 android.app.Activity a = LayoutAudit.current();
                 if (!(a instanceof KioskActivity)) return "ERROR needs the kiosk's done screen";
                 return audit(((KioskActivity) a).auditPhrases());
             }
+            case "BACKUP":
+                return Store.real(context).exportBackup(); // always hers, even during a sandbox
             case "SCHEDULE":
                 return "next wake " + Alarms.format(Alarms.scheduleNext(context, "adb"));
             case "BEEP":
@@ -157,8 +167,16 @@ public class CommandReceiver extends BroadcastReceiver {
     /** "ok" or the problems, one per line (the first line of riddle and phrase audits says what was tried). */
     private static String audit(List<String> found) {
         int problems = 0;
-        for (String f : found) if (!f.startsWith("(") && !f.matches("^\\d+ (riddles|phrases).*")) problems++;
+        for (String f : found) if (!f.startsWith("(") && !f.matches("^\\d+ (riddles|phrases|explanations).*")) problems++;
         return (problems == 0 ? "ok" : problems + " problem(s)") + (found.isEmpty() ? "" : "\n" + String.join("\n", found));
+    }
+
+    private static int divisionMet(Store store) {
+        int n = 0;
+        for (app.timestables.core.Card c : store.deck().cards.values()) {
+            if (c.kind != app.timestables.core.Card.Kind.TIMES && c.state != app.timestables.core.Card.State.NEW) n++;
+        }
+        return n;
     }
 
     private static String status(Context context) {
@@ -185,6 +203,7 @@ public class CommandReceiver extends BroadcastReceiver {
                 + " sessionSize=" + s.sessionSize + " week=" + s.week
                 + " today=" + s.plan().on(today).toString().replace(" ", "")
                 + " lang=" + Lang.code(lang)
+                + " division=" + s.division + " divMet=" + divisionMet(store)
                 + " stickers=" + store.deck().stickers.size() + " newStickersLeft=" + store.deck().stickersLeft(Stickers.more(lang))
                 + " riddles=" + (store.deck().unlockedDay > 0 ? store.deck().riddles.size() + "/" + RiddleBank.get(lang).size() : "locked")
                 + " alarmVol=" + am.getStreamVolume(AudioManager.STREAM_ALARM) + "/" + am.getStreamMaxVolume(AudioManager.STREAM_ALARM)

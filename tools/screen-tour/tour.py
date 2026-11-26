@@ -19,11 +19,13 @@ T = {
     "en": dict(play="Play", book="Book", next="Next", bye="Bye bye", bonus="Bonus round", carry="Carry on",
                stickers="Stickers", badges="Badges", map="Map", riddles="Riddles", done="Done", cancel="Cancel",
                keep="Keep it", reset="Reset all progress", change_pin="Change PIN", table2="2×",
-               quiet_from="From ", other_lang="Nederlands", this_lang="English"),
+               quiet_from="From ", other_lang="Nederlands", this_lang="English",
+               intro_div="backwards", intro_rem="the remainder"),
     "nl": dict(play="Spelen", book="Boek", next="Verder", bye="Doei", bonus="Bonusronde", carry="Verder",
                stickers="Stickers", badges="Badges", map="Kaart", riddles="Raadsels", done="Klaar", cancel="Annuleren",
                keep="Houden", reset="Alle voortgang wissen", change_pin="Pincode wijzigen", table2="2",
-               quiet_from="Van ", other_lang="English", this_lang="Nederlands"),
+               quiet_from="Van ", other_lang="English", this_lang="Nederlands",
+               intro_div="andersom", intro_rem="de rest"),
 }
 
 
@@ -313,6 +315,101 @@ def errors(t):
     d.shot("done-not-great", settle=2.5)
 
 
+def division(t):
+    """Division on: a new fact's intro, a new remainder card's intro, wrong answers with a trick, with
+    the times fact, and with a remainder (dots); then the book's division map and medals."""
+    cards = d.cards(range(2, 13), 12, seen_each=3)
+    for c in cards:
+        c["ivl"] = 20
+    div = []
+    for c in cards:
+        dv = dict(c, kind="DIVIDE", ivl=10)
+        div.append(dv)
+    for dv in div:
+        dv["due"] = int(time.time() * 1000) + 9 * 86400_000
+        if (dv["a"], dv["b"]) in ((9, 4), (8, 7)):  # 36 ÷ 4 and 56 ÷ 7: due now
+            dv["due"] = int(time.time() * 1000) - 3600_000
+        if (dv["a"], dv["b"]) == (7, 9):  # 63 ÷ 9: new
+            dv.update(state="NEW", ivl=0, reps=0, seen=0, correct=0, last=0)
+    rems = []
+    for divisor in range(2, 13):
+        r = dict(cards[0], kind="REMAINDER", a=0, b=divisor, ivl=10, due=int(time.time() * 1000) + 9 * 86400_000)
+        if divisor == 7:
+            r.update(state="NEW", ivl=0, reps=0, seen=0, correct=0, last=0)
+        rems.append(r)
+    deck = d.deck(days=d.days(5), cards=cards)
+    deck["divCards"] = div + rems
+    deck["version"] = 2
+    d.sandbox(deck)
+    open_choice(t["play"])
+    seen = set()
+    for i in range(14):
+        # Wait for the next question, shooting an intro (flip, dots) on the way if one comes.
+        q = None
+        for _ in range(40):
+            ns = d.nodes()
+            texts = " ".join(n["text"] for n in ns)
+            if t["intro_div"] in texts and "intro-divide" not in seen:
+                seen.add("intro-divide")
+                d.shot("intro-divide-start", settle=0.0)
+                d.shot("intro-divide-end", settle=2.0)
+            elif t["intro_rem"] in texts and "intro-remainder" not in seen:
+                seen.add("intro-remainder")
+                d.shot("intro-remainder", settle=3.0)
+            q = d.question()
+            if q or any(n["text"].startswith(t["bye"]) or n["text"].startswith(t["next"]) for n in ns):
+                break
+            time.sleep(0.3)
+        if not q:
+            break
+        a, sign, b, rem = q
+        kind = "times" if sign == "×" else "remainder" if rem else "trick" if b == 4 else "family" if b == 7 else "divide"
+        if kind in ("times", "divide") or kind in seen:
+            if rem and "remainder-question" not in seen:
+                seen.add("remainder-question")
+                d.shot("remainder-question", settle=0.2)
+            d.answer_question(True)
+            if rem and "remainder-right" not in seen:
+                seen.add("remainder-right")
+                d.shot("remainder-right", settle=0.2)
+            time.sleep(0.8)
+            continue
+        seen.add(kind)
+        d.shot("question-" + kind, settle=0.2)
+        d.answer_question(False)
+        d.shot("wrong-" + kind, settle=0.6 if not rem else 3.2)
+        if "feedback-audit" not in seen and not rem:
+            seen.add("feedback-audit")
+            print(d.cmd("AUDIT_FEEDBACK"))
+    d.shot("done-division", settle=2.5)
+    if d.find(t["bye"], wait=3):
+        d.tap_text(t["bye"])
+    time.sleep(1.5)
+    d.wake()
+    open_choice(t["book"])
+    time.sleep(1)
+    d.tap_text(t["map"])
+    d.shot("book-map-times", settle=0.8)
+    sign = "÷" if d.LANG == "en" else ":"
+    n = next((x for x in d.nodes() if x["text"] == sign and x["y1"] < 200), None)
+    if n:
+        d.tap(n["cx"], n["cy"])
+        d.shot("book-map-division", settle=0.8)
+        d.sh("input swipe 240 650 240 150 500")
+        d.shot("book-map-division-2", settle=0.8)
+    d.tap_text(t["badges"])
+    for _ in range(4):
+        d.sh("input swipe 240 650 240 150 300")
+    d.shot("book-badges-division", settle=0.8)
+    d.tap_text("✕")
+    time.sleep(1)
+    corner_pin()
+    d.shot("parent-division-stats", settle=0.8)
+    for _ in range(2):
+        d.sh("input swipe 240 700 240 160 600")
+    d.shot("parent-division-choice", settle=0.8)
+
+
 def bonus(t):
     """Nothing due: the play button offers a bonus round."""
     d.sandbox(d.deck(days=d.days(2), newDay=d.today_day(), newCount=99, cards=d.cards(range(2, 13), 12)))
@@ -324,8 +421,9 @@ def bonus(t):
     d.shot("done-bonus", settle=2.5)
 
 
-SCENARIOS = dict(fresh=fresh, parent=parent_mode, unlock=unlock, daily=daily, errors=errors, bonus=bonus)
-START = {"fresh": 0, "parent": 16, "unlock": 40, "daily": 60, "errors": 90, "bonus": 100}
+SCENARIOS = dict(fresh=fresh, parent=parent_mode, unlock=unlock, daily=daily, errors=errors, bonus=bonus,
+                 division=division)
+START = {"fresh": 0, "parent": 16, "unlock": 40, "daily": 60, "errors": 90, "bonus": 100, "division": 110}
 
 if __name__ == "__main__":
     d.LANG = sys.argv[1]

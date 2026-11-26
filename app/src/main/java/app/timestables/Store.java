@@ -122,6 +122,7 @@ public final class Store {
         if (deck == null) {
             String text = read(PROGRESS);
             try {
+                keepBeforeUpgrade(text);
                 deck = text == null ? new Deck() : Json.deckFromJson(text);
             } catch (Exception e) {
                 quarantine(PROGRESS, e);
@@ -144,9 +145,60 @@ public final class Store {
         return settings;
     }
 
+    /** The times cards of the selected tables (stats, badges, the map). */
     public synchronized List<Card> activeCards() {
         Settings s = settings();
         return deck().active(s.tables, s.maxFactor);
+    }
+
+    /** Everything a session can ask: the times cards and, with division on, the division cards too. */
+    public synchronized List<Card> sessionCards() {
+        Settings s = settings();
+        return deck().activeWithDivision(s.tables, s.maxFactor, s.division);
+    }
+
+    /**
+     * Before a newer app version first reads an older progress file, a copy of it is kept as
+     * progress.v&lt;old version&gt;.json next to it (never overwritten), so an update can't lose her
+     * record. {@link #exportBackup} puts copies where adb can pull them.
+     */
+    private void keepBeforeUpgrade(String text) {
+        if (text == null) return;
+        try {
+            int version = Json.deckVersion(text);
+            if (version >= Json.VERSION) return;
+            String name = "progress.v" + version + ".json";
+            if (new File(dir, name).exists()) return;
+            write(name, text);
+            AppLog.log(app, "kept a copy of the progress file before upgrading it: " + name);
+        } catch (Exception e) {
+            AppLog.log(app, "could not check the progress file's version: " + e);
+        }
+    }
+
+    /**
+     * Copies progress.json, settings.json and any kept older copies into the app's external files
+     * dir (adb can read it; the app's own dir it can't). Returns what was copied.
+     */
+    public synchronized String exportBackup() {
+        File ext = app.getExternalFilesDir(null);
+        if (ext == null) return "ERROR no external files dir";
+        File out = new File(ext, "backup");
+        if (!out.isDirectory() && !out.mkdirs()) return "ERROR cannot create " + out;
+        List<String> copied = new java.util.ArrayList<>();
+        File[] files = dir.listFiles((d, n) -> n.endsWith(".json") || n.contains(".json.corrupt"));
+        if (files != null) {
+            for (File f : files) {
+                try {
+                    java.nio.file.Files.copy(f.toPath(), new File(out, f.getName()).toPath(),
+                            java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    copied.add(f.getName());
+                } catch (IOException e) {
+                    return "ERROR copying " + f.getName() + ": " + e;
+                }
+            }
+        }
+        return "backup in " + out + ": " + copied;
     }
 
     public Srs srs() {
