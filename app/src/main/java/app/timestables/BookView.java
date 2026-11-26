@@ -401,8 +401,9 @@ final class BookView extends FrameLayout {
                     page.removeAllViews();
                     page.addView(mapPage(), new LayoutParams(-1, -1));
                 });
-                LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(Ui.dp(c, 52), Ui.dp(c, 36));
-                tp.setMargins(0, 0, Ui.dp(c, d ? EDGE - 12 : 6), Ui.dp(c, 6));
+                // No bottom margin: in a centred row it would push the button up past the row's top.
+                LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(Ui.dp(c, 52), Ui.dp(c, 34));
+                tp.setMargins(0, 0, Ui.dp(c, d ? EDGE - 12 : 6), 0);
                 head.addView(t, tp);
             }
         }

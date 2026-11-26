@@ -18,7 +18,8 @@ import java.util.List;
 /**
  * Checks that every text fits, for checking each screen in each language (adb: AUDIT, see
  * {@link CommandReceiver}). Reports text clipped at the bottom or the side, ellipsized or past its
- * maxLines, a word split across two lines, and text reaching past the screen edge. It looks at the
+ * maxLines, a word split across two lines, text reaching past the screen edge, and any view sticking
+ * out of the container it is laid out in (cut off there, even on a scrolling page). It looks at the
  * activity on screen and at the dialogs registered with {@link #track}; AUDIT_RIDDLES and
  * AUDIT_PHRASES also try every riddle on the riddle cards showing, and every sticker phrase and badge
  * line on a done screen. Only reads the views (the riddle cards are put back as they were).
@@ -74,10 +75,24 @@ final class LayoutAudit {
             out.add("slider label too long: " + ((SlideToStart) v).label());
         }
         if (v instanceof ViewGroup) {
-            boolean scroll = inScroll || v instanceof ScrollView || v instanceof AbsListView;
+            boolean scrolls = v instanceof ScrollView || v instanceof AbsListView;
             ViewGroup g = (ViewGroup) v;
-            for (int i = 0; i < g.getChildCount(); i++) walk(g.getChildAt(i), scroll, screenWidth, out);
+            for (int i = 0; i < g.getChildCount(); i++) {
+                View child = g.getChildAt(i);
+                if (!scrolls && child.getVisibility() == View.VISIBLE && g.getClipChildren()) outside(child, g, out);
+                walk(child, inScroll || scrolls, screenWidth, out);
+            }
         }
+    }
+
+    /** A child laid out partly outside its parent gets cut off there. */
+    private static void outside(View child, ViewGroup parent, List<String> out) {
+        int over = Math.max(Math.max(-child.getTop(), -child.getLeft()),
+                Math.max(child.getBottom() - parent.getHeight(), child.getRight() - parent.getWidth()));
+        if (over <= 1) return;
+        String what = child instanceof TextView ? "\"" + shorten(((TextView) child).getText()) + "\""
+                : child.getClass().getSimpleName();
+        out.add("sticks out of its container by " + over + "px: " + what);
     }
 
     private static void text(TextView t, boolean inScroll, int screenWidth, List<String> out) {
